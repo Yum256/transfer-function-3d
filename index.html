@@ -1,0 +1,5302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H(s) Studio — Đồ thị 3D Hàm truyền |H(s)| &amp; Mặt cắt Đáp ứng Tần số |H(jω)|</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    /* UI/UX Pro Max Design Tokens — Analytics Dashboard (Light) & Developer IDE (Dark) */
+    :root {
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-surface-subtle: #f1f5fb;
+      --color-surface-hover: #e9eff8;
+      --color-border: #dce5f2;
+      --color-border-strong: #c2d1e5;
+
+      --color-fg: #0f172a;
+      --color-fg-muted: #334155;
+      --color-fg-soft: #475569;
+
+      --color-primary: #1e40af;
+      --color-primary-hover: #1d4ed8;
+      --color-primary-soft: #eff6ff;
+      --color-primary-border: #bfdbfe;
+      --color-primary-text: #1e40af;
+
+      --color-red: #dc2626;
+      --color-red-bright: #e11d48;
+      --color-red-soft: #fef2f2;
+      --color-red-border: #fecaca;
+
+      --color-amber: #b45309;
+      --color-amber-bright: #d97706;
+      --color-amber-soft: #fffbeb;
+      --color-amber-border: #fde68a;
+
+      --color-emerald: #047857;
+      --color-emerald-soft: #ecfdf5;
+      --color-emerald-border: #a7f3d0;
+
+      --color-ring: #1e40af;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(30, 64, 175, 0.04);
+      --shadow-control: 0 1px 2px rgba(15, 23, 42, 0.1);
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+
+      --font-sans: "Fira Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Fira Code", ui-monospace, "Cascadia Code", Consolas, monospace;
+      --font-math: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+
+      --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --dur-fast: 140ms;
+      --dur-std: 220ms;
+      --header-h: 64px;
+    }
+
+    html.dark {
+      --color-bg: #0b1120;
+      --color-surface: #111827;
+      --color-surface-subtle: #1b2436;
+      --color-surface-hover: #243047;
+      --color-border: #263349;
+      --color-border-strong: #3b4d6b;
+
+      --color-fg: #f8fafc;
+      --color-fg-muted: #cbd5e1;
+      --color-fg-soft: #94a3b8;
+
+      --color-primary: #60a5fa;
+      --color-primary-hover: #93c5fd;
+      --color-primary-soft: rgba(96, 165, 250, 0.15);
+      --color-primary-border: rgba(96, 165, 250, 0.35);
+      --color-primary-text: #93c5fd;
+
+      --color-red: #f87171;
+      --color-red-bright: #ff3b52;
+      --color-red-soft: rgba(239, 68, 68, 0.15);
+      --color-red-border: rgba(248, 113, 113, 0.38);
+
+      --color-amber: #fbbf24;
+      --color-amber-bright: #fbbf24;
+      --color-amber-soft: rgba(251, 191, 36, 0.14);
+      --color-amber-border: rgba(251, 191, 36, 0.34);
+
+      --color-emerald: #34d399;
+      --color-emerald-soft: rgba(52, 211, 153, 0.14);
+      --color-emerald-border: rgba(52, 211, 153, 0.35);
+
+      --color-ring: #60a5fa;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.36);
+      --shadow-control: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-padding-top: calc(var(--header-h) + 12px);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-fg);
+      line-height: 1.5;
+      font-size: 14px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+    }
+
+    /* Accessibility utilities */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 100;
+      background: var(--color-primary);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      box-shadow: var(--shadow-card);
+      transition: top var(--dur-fast) var(--ease-out);
+    }
+
+    .skip-link:focus-visible {
+      top: 12px;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :is(button, input, summary, a):focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .icon-sm {
+      width: 13px;
+      height: 13px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Instrumentation Bar */
+    .topbar {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 10px 20px;
+      min-height: var(--header-h);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 52%, #dc2626 100%);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(30, 64, 175, 0.28);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-text h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--color-fg);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-text);
+      border: 1px solid var(--color-primary-border);
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--color-fg-soft);
+      line-height: 1.35;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--color-border-strong);
+      margin: 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface);
+      color: var(--color-fg);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      min-height: 32px;
+      border-radius: 8px;
+      transition: background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out),
+        transform 90ms var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary-text);
+      background: var(--color-primary-soft);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-red {
+      border-color: var(--color-red-border);
+      background: var(--color-red-soft);
+      color: var(--color-red);
+    }
+
+    .btn-red:hover {
+      border-color: var(--color-red-bright);
+      background: var(--color-red-bright);
+      color: #ffffff;
+    }
+
+    .btn-play.active {
+      border-color: var(--color-red-bright);
+      background: var(--color-red-bright);
+      color: #ffffff;
+    }
+
+    /* Main App Shell Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 364px minmax(0, 1fr);
+      gap: var(--space-4);
+      padding: var(--space-4) 20px 24px;
+      flex: 1;
+      max-width: 1920px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px 16px;
+      min-width: 0;
+      animation: cardFadeIn 260ms var(--ease-out) both;
+    }
+
+    @keyframes cardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--color-fg-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .no-upper {
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* Live KPI Strip above 3D viewport */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 13px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: var(--color-primary);
+    }
+
+    .kpi-card.kpi-red::before {
+      background: var(--color-red-bright);
+    }
+
+    .kpi-card.kpi-amber::before {
+      background: var(--color-amber-bright);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-fg-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-fg);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    .kpi-card.kpi-red .kpi-value {
+      color: var(--color-red);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-fg-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Formula Display */
+    .formula-box {
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-math);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 15.5px;
+      flex-wrap: wrap;
+      color: var(--color-fg);
+    }
+
+    .eq-row.numeric {
+      font-size: 13.5px;
+      color: var(--color-primary-text);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.25;
+    }
+
+    .frac-num {
+      padding: 0 6px 3px;
+      border-bottom: 1.5px solid currentColor;
+      text-align: center;
+    }
+
+    .frac-den {
+      padding: 3px 6px 0;
+      text-align: center;
+    }
+
+    /* Segmented Controls */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      padding: 3px;
+      border-radius: var(--radius-md);
+    }
+
+    .seg-group.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-group.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-fg-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      min-height: 30px;
+      border-radius: var(--radius-sm);
+      transition: background-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--color-fg);
+      background: var(--color-surface-hover);
+    }
+
+    .seg-btn.active {
+      background: var(--color-surface);
+      color: var(--color-primary-text);
+      border-color: var(--color-border);
+      box-shadow: var(--shadow-control);
+    }
+
+    /* Controls & Range Sliders */
+    .control-block {
+      margin-bottom: 13px;
+    }
+
+    .control-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: 6px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-fg);
+    }
+
+    .control-label span.sym {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--color-primary-text);
+    }
+
+    .num-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .num-input {
+      width: 74px;
+      padding: 4px 7px;
+      min-height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface-subtle);
+      color: var(--color-fg);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .num-input:hover {
+      border-color: var(--color-primary);
+    }
+
+    .unit {
+      font-size: 11.5px;
+      color: var(--color-fg-soft);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--color-primary) 0%,
+        var(--color-primary) var(--pct, 50%),
+        var(--color-border-strong) var(--pct, 50%),
+        var(--color-border-strong) 100%
+      );
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 3px solid var(--color-primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      transition: transform 110ms var(--ease-out), box-shadow 110ms var(--ease-out);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px var(--color-primary-soft), 0 1px 4px rgba(15, 23, 42, 0.3);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 3px solid var(--color-primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--color-fg-soft);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    /* Status Badges & Presets */
+    .regime-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      line-height: 1.35;
+    }
+
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .pill.resonant {
+      background: var(--color-red-soft);
+      color: var(--color-red);
+      border: 1px solid var(--color-red-border);
+    }
+
+    .pill.butterworth {
+      background: var(--color-emerald-soft);
+      color: var(--color-emerald);
+      border: 1px solid var(--color-emerald-border);
+    }
+
+    .pill.damped {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-text);
+      border: 1px solid var(--color-primary-border);
+    }
+
+    .pill.overdamped {
+      background: var(--color-amber-soft);
+      color: var(--color-amber);
+      border: 1px solid var(--color-amber-border);
+    }
+
+    .gain-db-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-text);
+      border: 1px solid var(--color-primary-border);
+    }
+
+    .presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface-subtle);
+      color: var(--color-fg-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      min-height: 26px;
+      border-radius: 999px;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+
+    .preset-chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary-text);
+      background: var(--color-primary-soft);
+    }
+
+    .preset-chip:active {
+      transform: scale(0.97);
+    }
+
+    /* Bode Factored Pole-Zero Lists */
+    .pz-section {
+      margin-bottom: 12px;
+    }
+
+    .pz-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pz-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-fg-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-add-pz {
+      border: 1px solid var(--color-primary-border);
+      background: var(--color-primary-soft);
+      color: var(--color-primary-text);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      min-height: 26px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-add-pz:hover {
+      background: var(--color-primary);
+      color: #ffffff;
+      border-color: var(--color-primary);
+    }
+
+    .pz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pz-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+
+    .pz-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 34px;
+      color: var(--color-amber);
+    }
+
+    .pz-tag.zero {
+      color: var(--color-primary-text);
+    }
+
+    .pz-input {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 7px;
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface);
+      color: var(--color-fg);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pz-input.invalid {
+      border-color: var(--color-red-bright);
+      background: var(--color-red-soft);
+    }
+
+    .pz-del {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-fg-soft);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+
+    .pz-del:hover {
+      color: var(--color-red);
+      background: var(--color-red-soft);
+      border-color: var(--color-red-border);
+    }
+
+    .pz-empty {
+      font-size: 12px;
+      color: var(--color-fg-soft);
+      background: var(--color-surface-subtle);
+      border: 1px dashed var(--color-border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    .field-error {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-red);
+      background: var(--color-red-soft);
+      border: 1px solid var(--color-red-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Checkboxes */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--color-fg-muted);
+      cursor: pointer;
+      user-select: none;
+      min-height: 24px;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-item.red-accent input[type="checkbox"] {
+      accent-color: var(--color-red-bright);
+    }
+
+    /* Visualization Cards */
+    .plot-card-3d {
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plot-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .plot3d-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--color-fg-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .swatch-surface {
+      width: 18px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #1e3a8a, #0284c7, #2dd4bf, #fef08a);
+    }
+
+    .swatch-red-plane {
+      width: 14px;
+      height: 12px;
+      border-radius: 2px;
+      background: rgba(239, 68, 68, 0.32);
+      border: 1.5px solid #dc2626;
+    }
+
+    .swatch-red-line {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      background: #e11d48;
+    }
+
+    .swatch-pole {
+      color: var(--color-amber-bright);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .swatch-zero {
+      color: var(--color-primary-text);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    #plot3d {
+      width: 100%;
+      height: 520px;
+      min-height: 400px;
+    }
+
+    .companion-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: var(--space-3);
+    }
+
+    .plot-card-2d {
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #plotFreq,
+    #plotPZ {
+      width: 100%;
+      height: 310px;
+    }
+
+    .freq-header {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .freq-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .freq-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-ctrl-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--color-fg-soft);
+      white-space: nowrap;
+    }
+
+    .mini-toggle {
+      display: inline-flex;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mini-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--color-fg-soft);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      min-height: 24px;
+      border-radius: 5px;
+      white-space: nowrap;
+      transition: all 120ms var(--ease-out);
+    }
+
+    .mini-toggle button:hover {
+      color: var(--color-fg);
+    }
+
+    .mini-toggle button.active {
+      background: var(--color-surface);
+      color: var(--color-primary-text);
+      box-shadow: var(--shadow-control);
+    }
+
+    .plot-card-2d .mini-toggle button.active {
+      color: var(--color-red);
+    }
+
+    .mini-icon-btn {
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface-subtle);
+      color: var(--color-fg-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      min-height: 26px;
+      min-width: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1.2;
+      transition: all 120ms var(--ease-out);
+    }
+
+    .mini-icon-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary-text);
+      background: var(--color-primary-soft);
+    }
+
+    .mini-icon-btn.active {
+      border-color: var(--color-red-border);
+      background: var(--color-red-soft);
+      color: var(--color-red);
+    }
+
+    .mini-icon-btn.sync-btn.active {
+      border-color: var(--color-primary-border);
+      background: var(--color-primary-soft);
+      color: var(--color-primary-text);
+    }
+
+    .hint-note {
+      font-size: 12px;
+      color: var(--color-fg-soft);
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Accessible Data Table & CSV Export Disclosure */
+    .data-disclosure {
+      margin-top: 8px;
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+    }
+
+    .data-disclosure summary {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-primary-text);
+      cursor: pointer;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      user-select: none;
+    }
+
+    .data-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .data-disclosure summary:hover {
+      background: var(--color-primary-soft);
+    }
+
+    .data-disclosure[open] .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .chevron-icon {
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+
+    .data-table-wrap {
+      margin-top: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 6px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    .data-table th:first-child,
+    .data-table td:first-child {
+      text-align: left;
+      font-family: var(--font-sans);
+      font-weight: 600;
+    }
+
+    .data-table thead th {
+      background: var(--color-surface-subtle);
+      color: var(--color-fg-soft);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--color-surface-subtle);
+    }
+
+    .disclosure-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .offline-banner {
+      display: none;
+      margin: 16px 20px 0;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-red-border);
+      background: var(--color-red-soft);
+      color: var(--color-red);
+      font-size: 13.5px;
+    }
+
+    /* Responsive Breakpoints (1180 / 768 / 480) */
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sidebar > .card:first-child {
+        grid-column: 1 / -1;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #plot3d {
+        height: 460px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 10px 14px;
+      }
+      .toolbar-divider {
+        display: none;
+      }
+      .workspace {
+        padding: 12px 12px 20px;
+        gap: 12px;
+      }
+      .sidebar {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .companion-grid {
+        grid-template-columns: 1fr;
+      }
+      #plot3d {
+        height: 380px;
+        min-height: 340px;
+      }
+      #plotFreq,
+      #plotPZ {
+        height: 265px;
+      }
+    }
+
+    /* Touch device target comfort (WCAG 2.2 / HIG) */
+    @media (pointer: coarse) {
+      .btn,
+      .seg-btn,
+      .mini-icon-btn,
+      .mini-toggle button,
+      .btn-add-pz,
+      .preset-chip {
+        min-height: 40px;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .num-input,
+      .pz-input {
+        min-height: 40px;
+        font-size: 16px;
+      }
+      .pz-del {
+        width: 38px;
+        height: 38px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">Chuyển tới khu vực đồ thị</a>
+  <div id="srSummary" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l5-5 4 4 9-11" />
+          <path d="M12 3v18" stroke-dasharray="2.5 2.5" stroke-opacity="0.7" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>Đồ thị 3D Hàm truyền |H(s)| &amp; Mặt cắt |H(jω)|</h1>
+          <span class="brand-tag">s = σ + jω</span>
+        </div>
+        <p>Mô phỏng trực quan bề mặt hàm truyền miền phức, mặt cắt đáp ứng tần số tại σ = 0 và giản đồ cực – không</p>
+      </div>
+    </div>
+
+    <nav class="topbar-actions" aria-label="Điều khiển góc nhìn và mô phỏng">
+      <div class="toolbar-group" role="group" aria-label="Góc nhìn 3D">
+        <button type="button" class="btn" id="camIso" title="Góc nhìn 3D tổng quan">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+          <span>Góc 3D</span>
+        </button>
+        <button type="button" class="btn btn-red" id="camSlice" title="Nhìn trực diện vào mặt phẳng cắt σ = 0">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h4l3-7 4 14 3-7h6" />
+          </svg>
+          <span>Mặt cắt σ = 0</span>
+        </button>
+        <button type="button" class="btn" id="camTop" title="Nhìn từ trên xuống mặt phẳng phức s">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="3" x2="12" y2="21" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+          </svg>
+          <span>Mặt phẳng s</span>
+        </button>
+      </div>
+
+      <span class="toolbar-divider" aria-hidden="true"></span>
+
+      <div class="toolbar-group" role="group" aria-label="Tác vụ mô phỏng">
+        <button type="button" class="btn btn-play" id="btnAnimate" aria-pressed="false" title="Tự động quét hệ số tắt dần ζ">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <span>Quét ζ</span>
+        </button>
+        <button type="button" class="btn" id="btnReset" title="Khôi phục thông số mặc định">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Đặt lại</span>
+        </button>
+        <button type="button" class="btn" id="btnTheme" aria-pressed="false" title="Chuyển giao diện Sáng / Tối">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+          <span>Tối</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div id="offlineBanner" class="offline-banner" role="alert">
+    <strong>Không tải được thư viện Plotly.js.</strong> Vui lòng kiểm tra kết nối Internet để tải <code>plotly-2.35.2.min.js</code> từ CDN rồi tải lại trang.
+  </div>
+
+  <main class="workspace">
+    <!-- Left Control Rail -->
+    <aside class="sidebar" aria-label="Bảng tham số và tùy chỉnh hiển thị">
+      <!-- Transfer Function Card -->
+      <section class="card" aria-labelledby="tfCardTitle">
+        <div class="card-header">
+          <h2 class="card-title" id="tfCardTitle">Hàm truyền hệ thống</h2>
+        </div>
+        <div class="seg-group cols-4" id="topologyGroup" role="group" aria-label="Chọn dạng hàm truyền" style="margin-bottom: 12px;">
+          <button type="button" class="seg-btn active" data-topology="lpf" aria-pressed="true" title="Thông thấp bậc 2 (Low-pass)">LPF</button>
+          <button type="button" class="seg-btn" data-topology="bpf" aria-pressed="false" title="Thông dải bậc 2 (Band-pass)">BPF</button>
+          <button type="button" class="seg-btn" data-topology="hpf" aria-pressed="false" title="Thông cao bậc 2 (High-pass)">HPF</button>
+          <button type="button" class="seg-btn" data-topology="bode" aria-pressed="false" title="Dạng chuẩn Bode phân tích cực – không (ωp, ωz)">Bode (ωp,ωz)</button>
+        </div>
+        <div class="formula-box" aria-label="Công thức hàm truyền hiện tại">
+          <div class="eq-row" id="symbolicEq"></div>
+          <div class="eq-row numeric" id="numericEq"></div>
+        </div>
+      </section>
+
+      <!-- Parameters & Gain Card -->
+      <section class="card" aria-labelledby="paramsCardTitle">
+        <div class="card-header">
+          <h2 class="card-title" id="paramsCardTitle">Tham số &amp; Độ lợi DC</h2>
+          <span id="gainDbBadge" class="gain-db-badge">0.0 dB</span>
+        </div>
+
+        <!-- Constant Gain K -->
+        <div class="control-block">
+          <div class="control-head">
+            <label class="control-label" for="gainSlider">Độ lợi DC <span class="sym">K</span></label>
+            <div class="num-input-wrap">
+              <input type="text" id="gainInput" class="num-input" style="width: 88px;" inputmode="decimal" spellcheck="false" autocomplete="off" value="1" aria-label="Giá trị độ lợi DC K" title="Nhập tự do: vd 1, 100, 1000, 1e4, -100" />
+            </div>
+          </div>
+          <input type="range" id="gainSlider" min="-1" max="3" step="0.01" value="0" aria-label="Thanh trượt độ lợi DC K theo thang log" />
+          <div class="range-ticks" aria-hidden="true">
+            <span>0.1</span>
+            <span>1</span>
+            <span>10</span>
+            <span>100</span>
+            <span>1000</span>
+          </div>
+        </div>
+
+        <!-- Standard 2nd-order params (ζ, ωn) -->
+        <div id="stdParamsBlock">
+          <div class="control-block">
+            <div class="control-head">
+              <label class="control-label" for="zetaSlider">Hệ số tắt dần <span class="sym">ζ</span></label>
+              <div class="num-input-wrap">
+                <input type="number" id="zetaInput" class="num-input" min="0.02" max="2.00" step="0.001" value="0.25" aria-label="Giá trị hệ số tắt dần zeta" />
+              </div>
+            </div>
+            <input type="range" id="zetaSlider" min="0.02" max="2.00" step="0.001" value="0.25" />
+            <div class="range-ticks" aria-hidden="true">
+              <span>0.02</span>
+              <span>0.707</span>
+              <span>1.00</span>
+              <span>2.00</span>
+            </div>
+            <div class="regime-row">
+              <span id="regimePill" class="pill resonant">Tắt dần yếu · Có cộng hưởng</span>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-head">
+              <label class="control-label" for="wnSlider">Tần số riêng <span class="sym">ω<sub>n</sub></span></label>
+              <div class="num-input-wrap">
+                <input type="number" id="wnInput" class="num-input" min="0.50" max="5.50" step="0.05" value="2.50" aria-label="Giá trị tần số riêng omega n" />
+                <span class="unit">rad/s</span>
+              </div>
+            </div>
+            <input type="range" id="wnSlider" min="0.50" max="5.50" step="0.05" value="2.50" />
+            <div class="range-ticks" aria-hidden="true">
+              <span>0.5</span>
+              <span>2.0</span>
+              <span>3.5</span>
+              <span>5.5</span>
+            </div>
+          </div>
+
+          <div class="presets-grid" role="group" aria-label="Chế độ tắt dần mẫu">
+            <button type="button" class="preset-chip" data-zeta="0.12" data-wn="2.8">Cộng hưởng mạnh (ζ=0.12)</button>
+            <button type="button" class="preset-chip" data-zeta="0.25" data-wn="2.5">Mặc định (ζ=0.25)</button>
+            <button type="button" class="preset-chip" data-zeta="0.707" data-wn="2.5">Butterworth (ζ=0.707)</button>
+            <button type="button" class="preset-chip" data-zeta="1.00" data-wn="2.5">Tới hạn (ζ=1.0)</button>
+            <button type="button" class="preset-chip" data-zeta="1.45" data-wn="2.2">Quá tắt dần (ζ=1.45)</button>
+          </div>
+        </div>
+
+        <!-- Bode Standard Factored Pole-Zero Block -->
+        <div id="bodeParamsBlock" class="hidden">
+          <div class="pz-section">
+            <div class="pz-section-head">
+              <span class="pz-section-title">Cực <span class="no-upper" style="font-family: var(--font-mono); color: var(--color-amber);">ωp</span> (1 + s/ωp)</span>
+              <button type="button" class="btn-add-pz" id="btnAddPole">
+                <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <span>Thêm cực</span>
+              </button>
+            </div>
+            <div class="pz-list" id="bodePolesList"></div>
+          </div>
+
+          <div class="pz-section">
+            <div class="pz-section-head">
+              <span class="pz-section-title">Điểm không <span class="no-upper" style="font-family: var(--font-mono); color: var(--color-primary-text);">ωz</span> (1 + s/ωz)</span>
+              <button type="button" class="btn-add-pz" id="btnAddZero">
+                <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <span>Thêm zero</span>
+              </button>
+            </div>
+            <div class="pz-list" id="bodeZerosList"></div>
+          </div>
+
+          <div id="bodeErrorMsg" class="field-error hidden" role="alert">
+            <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+            <span id="bodeErrorText">Tần số góc phải khác 0 (vd: 60000, 1e5, -1e7).</span>
+          </div>
+
+          <div class="regime-row" style="margin-bottom: 6px;">
+            <span id="bodeStatusPill" class="pill butterworth">1 cực · 0 zero · Ổn định</span>
+          </div>
+
+          <div class="presets-grid" role="group" aria-label="Mẫu mạch Bode chuẩn">
+            <button type="button" class="preset-chip bode-preset" data-k="1" data-poles="1000" data-zeros="">1 cực (ωp=1000)</button>
+            <button type="button" class="preset-chip bode-preset" data-k="100" data-poles="60000" data-zeros="">K=100, ωp=60000</button>
+            <button type="button" class="preset-chip bode-preset" data-k="1000" data-poles="1e4,1e6" data-zeros="" data-bodeview="1">Op-Amp 2 cực (1e4, 1e6)</button>
+            <button type="button" class="preset-chip bode-preset" data-k="100" data-poles="1e3,1e6" data-zeros="-1e7" data-bodeview="1">Bù Miller (RHP Zero)</button>
+            <button type="button" class="preset-chip bode-preset" data-k="10" data-poles="1e3,1e5" data-zeros="1e4" data-bodeview="1">Mạch Lead-Lag</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Display Options Card -->
+      <section class="card" aria-labelledby="displayCardTitle">
+        <div class="card-header">
+          <h2 class="card-title" id="displayCardTitle">Hiển thị mặt cắt 3D</h2>
+        </div>
+
+        <div style="margin-bottom: 11px;">
+          <div style="font-size: 12px; color: var(--color-fg-soft); font-weight: 600; margin-bottom: 5px;">Miền mặt phẳng phức s</div>
+          <div class="seg-group" id="sliceModeGroup" role="group" aria-label="Chế độ cắt mặt phẳng s">
+            <button type="button" class="seg-btn active" data-mode="translucent" aria-pressed="true">Xuyên thấu σ&gt;0</button>
+            <button type="button" class="seg-btn" data-mode="lhp" aria-pressed="false">Cắt σ ≤ 0</button>
+            <button type="button" class="seg-btn" data-mode="full" aria-pressed="false">Đầy đủ 2 phía</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <div style="font-size: 12px; color: var(--color-fg-soft); font-weight: 600; margin-bottom: 5px;">Thang trục đứng |H(s)|</div>
+          <div class="seg-group" id="scaleGroup" role="group" aria-label="Thang đo trục Z">
+            <button type="button" class="seg-btn active" data-scale="linear" aria-pressed="true">Tuyến tính</button>
+            <button type="button" class="seg-btn" data-scale="log" aria-pressed="false">Log</button>
+            <button type="button" class="seg-btn" data-scale="db" aria-pressed="false">dB</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="control-head">
+            <label class="control-label" for="zmaxSlider" style="font-size: 12.5px;">Ngưỡng cắt đỉnh cực <span class="sym">z<sub>max</sub></span></label>
+            <span id="zmaxValue" class="unit" style="font-weight: 700; color: var(--color-fg);">5.0</span>
+          </div>
+          <input type="range" id="zmaxSlider" min="2.0" max="30.0" step="0.5" value="5.0" />
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-item red-accent">
+            <span>Mặt phẳng cắt đỏ tại σ = 0 (trục jω)</span>
+            <input type="checkbox" id="chkRedPlane" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Hiển thị điểm cực (×), không (○) &amp; trụ gióng</span>
+            <input type="checkbox" id="chkPoles" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Đường đồng mức trên bề mặt 3D</span>
+            <input type="checkbox" id="chkContours" checked />
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Visualization Stage -->
+    <section class="main-stage" id="main-stage" aria-label="Khu vực đồ thị và chỉ số phân tích">
+      <!-- Scannable Live KPI Strip (App Shell Pattern) -->
+      <div class="kpi-strip" role="region" aria-label="Chỉ số đặc tính hệ thống">
+        <div class="kpi-card kpi-amber">
+          <span class="kpi-label">Cực p (mẫu số) &amp; Không z (tử số)</span>
+          <span class="kpi-value" id="metricPoles">–</span>
+        </div>
+        <div class="kpi-card kpi-red">
+          <span class="kpi-label" id="metricMrLabel">Đỉnh cộng hưởng M<sub>r</sub></span>
+          <span class="kpi-value" id="metricMr">–</span>
+        </div>
+        <div class="kpi-card kpi-red">
+          <span class="kpi-label" id="metricWrLabel">Tần số cộng hưởng ω<sub>r</sub></span>
+          <span class="kpi-value" id="metricWr">–</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" id="metricBwLabel">Tần số cắt −3 dB</span>
+          <span class="kpi-value" id="metricBw">–</span>
+          <span class="kpi-sub"><span id="metricQLabel">Q</span>: <strong id="metricQ">–</strong></span>
+        </div>
+      </div>
+
+      <!-- 3D Hero Surface Card -->
+      <div class="card plot-card-3d">
+        <div class="plot-legend-bar">
+          <h2 class="card-title">Bề mặt 3D <span class="no-upper">|H(σ + jω)|</span> trên mặt phẳng phức <span class="no-upper">s</span></h2>
+          <div class="legend-items" aria-label="Chú giải màu sắc đồ thị 3D">
+            <span class="legend-item"><span class="swatch-surface" aria-hidden="true"></span>Bề mặt |H(s)|</span>
+            <span class="legend-item"><span class="swatch-red-plane" aria-hidden="true"></span>Mặt phẳng cắt σ = 0</span>
+            <span class="legend-item"><span class="swatch-red-line" aria-hidden="true"></span>Đáp ứng |H(jω)|</span>
+            <span class="legend-item"><span class="swatch-pole" aria-hidden="true">×</span>Cực p</span>
+            <span class="legend-item"><span class="swatch-zero" aria-hidden="true">○</span>Không z</span>
+          </div>
+        </div>
+
+        <div class="plot3d-controls-bar">
+          <div class="freq-controls-bar">
+            <div class="mini-ctrl-group">
+              <span class="mini-ctrl-label">Trục σ:</span>
+              <div class="mini-toggle" id="xScale3dToggle" role="group" aria-label="Thang đo trục thực sigma">
+                <button type="button" class="active" data-x3d="linear" aria-pressed="true">Tuyến tính</button>
+                <button type="button" data-x3d="symlog" aria-pressed="false" title="Thang Symlog cho trục thực σ (hiển thị rõ các cực cách xa nhau hàng bậc độ lớn)">Symlog</button>
+              </div>
+            </div>
+            <div class="mini-ctrl-group">
+              <span class="mini-ctrl-label">Trục ω:</span>
+              <div class="mini-toggle" id="yScale3dToggle" role="group" aria-label="Thang đo trục tần số omega 3D">
+                <button type="button" class="active" data-y3d="linear" aria-pressed="true">Tuyến tính</button>
+                <button type="button" data-y3d="log" aria-pressed="false">Log</button>
+              </div>
+            </div>
+            <div class="mini-ctrl-group">
+              <span class="mini-ctrl-label">Trục |H(s)|:</span>
+              <div class="mini-toggle" id="zScale3dToggle" role="group" aria-label="Thang đo trục biên độ 3D">
+                <button type="button" class="active" data-z3d="linear" aria-pressed="true">Tuyến tính</button>
+                <button type="button" data-z3d="log" aria-pressed="false">Log</button>
+                <button type="button" data-z3d="db" aria-pressed="false">dB</button>
+              </div>
+            </div>
+            <div class="mini-ctrl-group" id="yMode3dGroup">
+              <div class="mini-toggle" id="yMode3dToggle" role="group" aria-label="Miền dấu tần số 3D">
+                <button type="button" class="active" data-y3dmode="both" aria-pressed="true">±ω</button>
+                <button type="button" data-y3dmode="pos" aria-pressed="false">ω ≥ 0</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mini-ctrl-group" role="group" aria-label="Chế độ nhanh và thu phóng dải tần 3D">
+            <button type="button" class="mini-icon-btn" id="btn3dBode" aria-pressed="false" title="Chuyển nhanh mô hình 3D sang thang Bode (Log ω + dB)">Bode 3D</button>
+            <button type="button" class="mini-icon-btn sync-btn active" id="btnSync2d" aria-pressed="true" title="Tự động đồng bộ thang đo từ 3D sang mặt cắt 2D">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
+              <span>Đồng bộ 2D</span>
+            </button>
+            <button type="button" class="mini-icon-btn" id="btn3dZoomIn" aria-label="Thu hẹp dải tần 3D" title="Thu hẹp dải tần ω (chia nhỏ độ chia 3D)">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            </button>
+            <button type="button" class="mini-icon-btn" id="btn3dZoomOut" aria-label="Mở rộng dải tần 3D" title="Mở rộng dải tần ω (tăng số thập phân / biên độ 3D)">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            </button>
+            <button type="button" class="mini-icon-btn" id="btn3dZoomReset" aria-label="Đặt lại dải tần 3D" title="Đặt lại dải tần ω 3D mặc định">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="plot3d" role="img" aria-label="Đồ thị bề mặt 3D độ lớn hàm truyền H(s) với mặt phẳng cắt đỏ tại sigma bằng 0"></div>
+
+        <div class="hint-note">
+          <span class="hint-item">
+            <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
+            <span>Kéo chuột để xoay 3D · Lăn chuột phóng to/thu nhỏ · Dùng nút + / − đổi dải tần ω</span>
+          </span>
+          <span>Mẹo: Bật <strong>Bode 3D</strong> rồi chọn <strong>Mặt cắt σ = 0</strong> để đối chiếu trực diện với biểu đồ Bode.</span>
+        </div>
+      </div>
+
+      <!-- Companion 2D Row -->
+      <div class="companion-grid">
+        <div class="card plot-card-2d">
+          <div class="freq-header">
+            <div class="freq-header-top">
+              <h2 class="card-title" style="color: var(--color-red);">Đáp ứng tần số <span class="no-upper">|H(jω)|</span> (Mặt cắt <span class="no-upper">σ = 0</span>)</h2>
+              <div class="mini-ctrl-group" role="group" aria-label="Chế độ nhanh và thu phóng 2D">
+                <button type="button" class="mini-icon-btn" id="btnFreqBode" aria-pressed="false" title="Chuyển nhanh sang biểu đồ Bode (Log ω + dB)">Bode</button>
+                <button type="button" class="mini-icon-btn" id="btnFreqZoomIn" aria-label="Phóng to đồ thị 2D" title="Phóng to (chia nhỏ độ chia)">
+                  <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+                <button type="button" class="mini-icon-btn" id="btnFreqZoomOut" aria-label="Thu nhỏ đồ thị 2D" title="Thu nhỏ (mở rộng dải đo)">
+                  <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                </button>
+                <button type="button" class="mini-icon-btn" id="btnFreqZoomReset" aria-label="Đặt lại độ chia 2D" title="Đặt lại độ chia mặc định">
+                  <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="freq-controls-bar">
+              <div class="mini-ctrl-group">
+                <span class="mini-ctrl-label">Trục ω:</span>
+                <div class="mini-toggle" id="freqXScaleToggle" role="group" aria-label="Thang đo trục tần số 2D">
+                  <button type="button" class="active" data-xscale="linear" aria-pressed="true">Tuyến tính</button>
+                  <button type="button" data-xscale="log" aria-pressed="false">Log</button>
+                </div>
+              </div>
+              <div class="mini-ctrl-group">
+                <span class="mini-ctrl-label">Trục |H|:</span>
+                <div class="mini-toggle" id="freqYScaleToggle" role="group" aria-label="Thang đo trục biên độ 2D">
+                  <button type="button" class="active" data-yscale="linear" aria-pressed="true">Tuyến tính</button>
+                  <button type="button" data-yscale="log" aria-pressed="false">Log</button>
+                  <button type="button" data-yscale="db" aria-pressed="false">dB</button>
+                </div>
+              </div>
+              <div class="mini-ctrl-group" id="freqSignGroup">
+                <div class="mini-toggle" id="freqAxisToggle" role="group" aria-label="Miền dấu tần số 2D">
+                  <button type="button" class="active" data-freqmode="both" aria-pressed="true">±ω</button>
+                  <button type="button" data-freqmode="pos" aria-pressed="false">ω ≥ 0</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="plotFreq" role="img" aria-label="Đồ thị 2D đáp ứng tần số H(j omega)"></div>
+
+          <div class="hint-note" style="margin-top: 4px;">
+            <span class="hint-item">
+              <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /><line x1="11" y1="8" x2="11" y2="14" /><line x1="8" y1="11" x2="14" y2="11" /></svg>
+              <span>Lăn chuột hoặc kéo khung để zoom &amp; tự chia độ chia · Nhấp đúp để đặt lại</span>
+            </span>
+          </div>
+
+          <!-- Accessible Data Table & CSV Export Fallback -->
+          <details class="data-disclosure" id="freqTableDisclosure">
+            <summary>
+              <svg class="icon icon-sm chevron-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+              <span>Bảng giá trị đặc trưng &amp; Xuất CSV</span>
+            </summary>
+            <div style="margin-top: 8px;">
+              <div class="disclosure-bar">
+                <span class="unit">Các điểm tần số tiêu biểu dọc trục σ = 0</span>
+                <button type="button" class="mini-icon-btn" id="btnExportCsv" title="Tải xuống đường cong |H(jω)| dạng CSV">
+                  <svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                  <span>Xuất CSV</span>
+                </button>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table" aria-label="Bảng giá trị đáp ứng tần số">
+                  <thead>
+                    <tr>
+                      <th scope="col">Điểm tần số</th>
+                      <th scope="col">ω (rad/s)</th>
+                      <th scope="col">|H(jω)|</th>
+                      <th scope="col">Biên độ (dB)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="freqTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="card plot-card-2d">
+          <div class="card-header" style="margin-bottom: 6px;">
+            <h2 class="card-title">Giản đồ Cực – Không trên mặt phẳng <span class="no-upper">s</span></h2>
+            <span id="pzSubtitle" style="font-size: 11.5px; color: var(--color-fg-soft); font-family: var(--font-mono);">|p| = ω<sub>n</sub> (khi ζ ≤ 1)</span>
+          </div>
+          <div id="plotPZ" role="img" aria-label="Giản đồ 2D vị trí điểm cực và điểm không trên mặt phẳng phức s"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Default ω and dB bounds (σ axis auto-scales dynamically from pole locations)
+      const OMEGA_MIN = -7.0;
+      const OMEGA_MAX = 7.0;
+      const DB_MIN = -40;
+
+      // Application state
+      const state = {
+        gainK: 1.0,
+        zeta: 0.25,
+        wn: 2.5,
+        topology: 'lpf',          // 'lpf' | 'bpf' | 'hpf' | 'bode'
+        bode: {
+          poles: [1000],          // Default: 1 real pole => H(s) = K * 1 / (1 + s/ωp)
+          zeros: []               // Default: 0 zeros
+        },
+        sliceMode: 'translucent', // 'translucent' | 'lhp' | 'full'
+        scale: 'linear',          // 3D Z-axis: 'linear' | 'log' | 'db'
+        xScale3d: 'linear',       // 3D X-axis (σ): 'linear' | 'symlog'
+        yScale3d: 'linear',       // 3D Y-axis (ω): 'linear' | 'log'
+        yMode3d: 'both',          // 3D linear ω sign: 'both' | 'pos'
+        omegaSpan3dLinear: 7.0,   // 3D linear ω half-span for standard modes
+        omegaSpan3dLinearCustom: null, // User-zoomed linear ω span (overrides auto when set)
+        omegaRange3dLog: null,    // 3D log10(ω) range [logMin, logMax] or null for auto
+        zMaxLinear: 5.0,
+        zMaxLog: 1.0,             // 10^1 = 10 ceiling, 10^(zMaxLog - 3) floor
+        zMaxDb: 24.0,
+        sync2d: true,
+        showRedPlane: true,
+        showPoles: true,
+        showContours: true,
+        freqMode: 'both',         // 'both' | 'pos'
+        freqXScale: 'linear',     // 'linear' | 'log'
+        freqYScale: 'linear',     // 'linear' | 'log' | 'db'
+        freqZoom: null,           // null | { x: [x0, x1], y: [y0, y1] } (log10 units if axis is 'log')
+        freqViewRevision: 1,
+        dark: false,
+        cameraRevision: 1,
+        camera: {
+          eye: { x: 1.68, y: 1.42, z: 0.88 },
+          center: { x: 0.02, y: 0.0, z: -0.05 },
+          up: { x: 0, y: 0, z: 1 }
+        },
+        animating: false,
+        animPhase: 0
+      };
+
+      const CAMERA_PRESETS = {
+        iso: {
+          eye: { x: 1.68, y: 1.42, z: 0.88 },
+          center: { x: 0.02, y: 0.0, z: -0.05 },
+          up: { x: 0, y: 0, z: 1 }
+        },
+        slice: {
+          eye: { x: 2.65, y: 0.0, z: 0.04 },
+          center: { x: 0.0, y: 0.0, z: -0.04 },
+          up: { x: 0, y: 0, z: 1 }
+        },
+        top: {
+          eye: { x: 0.005, y: 0.005, z: 2.55 },
+          center: { x: 0.0, y: 0.0, z: 0.0 },
+          up: { x: 0, y: 1, z: 0 }
+        }
+      };
+
+      // Crisp inline SVG icons (Lucide-style, stroke-width 1.8–2.1 — zero emoji UI icons)
+      const ICON_PLAY =
+        '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" /></svg>';
+      const ICON_PAUSE =
+        '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>';
+      const ICON_MOON =
+        '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" /></svg>';
+      const ICON_SUN =
+        '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>';
+      const ICON_X =
+        '<svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>';
+
+      // DOM elements
+      const el = {
+        srSummary: document.getElementById('srSummary'),
+        gainSlider: document.getElementById('gainSlider'),
+        gainInput: document.getElementById('gainInput'),
+        gainDbBadge: document.getElementById('gainDbBadge'),
+        zetaSlider: document.getElementById('zetaSlider'),
+        zetaInput: document.getElementById('zetaInput'),
+        wnSlider: document.getElementById('wnSlider'),
+        wnInput: document.getElementById('wnInput'),
+        stdParamsBlock: document.getElementById('stdParamsBlock'),
+        bodeParamsBlock: document.getElementById('bodeParamsBlock'),
+        bodePolesList: document.getElementById('bodePolesList'),
+        bodeZerosList: document.getElementById('bodeZerosList'),
+        bodeErrorMsg: document.getElementById('bodeErrorMsg'),
+        bodeErrorText: document.getElementById('bodeErrorText'),
+        btnAddPole: document.getElementById('btnAddPole'),
+        btnAddZero: document.getElementById('btnAddZero'),
+        bodeStatusPill: document.getElementById('bodeStatusPill'),
+        zmaxSlider: document.getElementById('zmaxSlider'),
+        zmaxValue: document.getElementById('zmaxValue'),
+        chkRedPlane: document.getElementById('chkRedPlane'),
+        chkPoles: document.getElementById('chkPoles'),
+        chkContours: document.getElementById('chkContours'),
+        regimePill: document.getElementById('regimePill'),
+        symbolicEq: document.getElementById('symbolicEq'),
+        numericEq: document.getElementById('numericEq'),
+        metricPoles: document.getElementById('metricPoles'),
+        metricMrLabel: document.getElementById('metricMrLabel'),
+        metricMr: document.getElementById('metricMr'),
+        metricWrLabel: document.getElementById('metricWrLabel'),
+        metricWr: document.getElementById('metricWr'),
+        metricQLabel: document.getElementById('metricQLabel'),
+        metricQ: document.getElementById('metricQ'),
+        metricBwLabel: document.getElementById('metricBwLabel'),
+        metricBw: document.getElementById('metricBw'),
+        pzSubtitle: document.getElementById('pzSubtitle'),
+        btnAnimate: document.getElementById('btnAnimate'),
+        btnReset: document.getElementById('btnReset'),
+        btnTheme: document.getElementById('btnTheme'),
+        camIso: document.getElementById('camIso'),
+        camSlice: document.getElementById('camSlice'),
+        camTop: document.getElementById('camTop'),
+        yMode3dGroup: document.getElementById('yMode3dGroup'),
+        btn3dBode: document.getElementById('btn3dBode'),
+        btnSync2d: document.getElementById('btnSync2d'),
+        btn3dZoomIn: document.getElementById('btn3dZoomIn'),
+        btn3dZoomOut: document.getElementById('btn3dZoomOut'),
+        btn3dZoomReset: document.getElementById('btn3dZoomReset'),
+        freqSignGroup: document.getElementById('freqSignGroup'),
+        btnFreqBode: document.getElementById('btnFreqBode'),
+        btnFreqZoomIn: document.getElementById('btnFreqZoomIn'),
+        btnFreqZoomOut: document.getElementById('btnFreqZoomOut'),
+        btnFreqZoomReset: document.getElementById('btnFreqZoomReset'),
+        freqTableBody: document.getElementById('freqTableBody'),
+        btnExportCsv: document.getElementById('btnExportCsv'),
+        plot3d: document.getElementById('plot3d'),
+        plotFreq: document.getElementById('plotFreq'),
+        plotPZ: document.getElementById('plotPZ'),
+        offlineBanner: document.getElementById('offlineBanner')
+      };
+
+      function syncSliderTrack(slider) {
+        if (!slider) return;
+        const min = Number(slider.min);
+        const max = Number(slider.max);
+        const val = Number(slider.value);
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        slider.style.setProperty('--pct', pct.toFixed(2) + '%');
+      }
+
+      function syncBodeErrorState() {
+        if (!el.bodeErrorMsg) return;
+        const hasInvalid = Boolean(el.bodeParamsBlock && el.bodeParamsBlock.querySelector('.pz-input.invalid'));
+        el.bodeErrorMsg.classList.toggle('hidden', !hasInvalid);
+      }
+
+      // Scientific number parser (accepts 60000, 1e5, 1E6, -1e7, 2.5e3, etc.)
+      function parseSciNumber(raw) {
+        if (typeof raw === 'number') return raw;
+        const cleaned = String(raw || '')
+          .trim()
+          .replace(/−/g, '-')
+          .replace(/\s+/g, '');
+        if (!cleaned) return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      // Unified active model:
+      // - Standard 2nd-order ('lpf' | 'bpf' | 'hpf'): kind = 'poly2'
+      // - Bode factored form ('bode'): kind = 'bode', evaluated directly as product Π(1+s/ωz)/Π(1+s/ωp)
+      function getActiveModel() {
+        const { gainK: K, zeta, wn, topology, bode } = state;
+        if (topology === 'bode') {
+          const wp = bode.poles.filter((w) => Number.isFinite(w) && Math.abs(w) > 1e-12);
+          const wz = bode.zeros.filter((w) => Number.isFinite(w) && Math.abs(w) > 1e-12);
+          return {
+            kind: 'bode',
+            K,
+            wp,
+            wz,
+            poles: wp.map((w) => ({ re: -w, im: 0, wp: w })),
+            zeros: wz.map((w) => ({ re: -w, im: 0, wz: w }))
+          };
+        }
+
+        let b2 = 0;
+        let b1 = 0;
+        let b0 = 0;
+        if (topology === 'lpf') b0 = wn * wn;
+        else if (topology === 'bpf') b1 = 2 * zeta * wn;
+        else b2 = 1;
+
+        const a2 = 1;
+        const a1 = 2 * zeta * wn;
+        const a0 = wn * wn;
+        return {
+          kind: 'poly2',
+          K,
+          b2,
+          b1,
+          b0,
+          a2,
+          a1,
+          a0,
+          poles: solveQuadratic(a2, a1, a0),
+          zeros: solveQuadratic(b2, b1, b0)
+        };
+      }
+
+      // Exact root solver for c2*s^2 + c1*s + c0 = 0
+      function solveQuadratic(c2, c1, c0) {
+        const eps = 1e-9;
+        if (Math.abs(c2) > eps) {
+          const disc = c1 * c1 - 4 * c2 * c0;
+          const baseRe = -c1 / (2 * c2);
+          if (disc < -eps) {
+            const im = Math.sqrt(-disc) / (2 * Math.abs(c2));
+            return [
+              { re: baseRe, im },
+              { re: baseRe, im: -im }
+            ];
+          } else if (Math.abs(disc) <= eps) {
+            return [
+              { re: baseRe, im: 0 },
+              { re: baseRe, im: 0 }
+            ];
+          } else {
+            const sq = Math.sqrt(disc) / (2 * c2);
+            return [
+              { re: baseRe + sq, im: 0 },
+              { re: baseRe - sq, im: 0 }
+            ];
+          }
+        } else if (Math.abs(c1) > eps) {
+          return [{ re: -c0 / c1, im: 0 }];
+        }
+        return [];
+      }
+
+      // Overflow-safe evaluation of |H(σ + jω)| and 20·log10|H(σ + jω)|
+      // For Bode mode, sums ln|1 + s/ωk| directly without expanding polynomials!
+      function evalMagAndDb(sigma, omega, model) {
+        const absK = Math.abs(model.K);
+        if (absK < 1e-15) return { mag: 0, db: -160 };
+
+        if (model.kind === 'bode') {
+          let lnMag = Math.log(absK);
+          let zeroHits = 0;
+          let poleHits = 0;
+
+          for (let i = 0; i < model.wz.length; i++) {
+            const wz = model.wz[i];
+            const f = Math.hypot(1 + sigma / wz, omega / wz);
+            if (f < 1e-14) zeroHits++;
+            else lnMag += Math.log(f);
+          }
+          for (let j = 0; j < model.wp.length; j++) {
+            const wp = model.wp[j];
+            const f = Math.hypot(1 + sigma / wp, omega / wp);
+            if (f < 1e-14) poleHits++;
+            else lnMag -= Math.log(f);
+          }
+
+          if (poleHits > zeroHits) return { mag: 1e12, db: 240 };
+          if (zeroHits > poleHits) return { mag: 0, db: -160 };
+
+          const db = (20 / Math.LN10) * lnMag;
+          const mag = lnMag > 27.6 ? 1e12 : lnMag < -36 ? 0 : Math.exp(lnMag);
+          return { mag, db };
+        }
+
+        const s2Re = sigma * sigma - omega * omega;
+        const s2Im = 2 * sigma * omega;
+
+        const numRe = model.b2 * s2Re + model.b1 * sigma + model.b0;
+        const numIm = model.b2 * s2Im + model.b1 * omega;
+        const denRe = model.a2 * s2Re + model.a1 * sigma + model.a0;
+        const denIm = model.a2 * s2Im + model.a1 * omega;
+
+        const numMag = Math.hypot(numRe, numIm);
+        const denMag = Math.hypot(denRe, denIm);
+
+        if (denMag < 1e-9) {
+          return numMag < 1e-9 ? { mag: 0, db: -160 } : { mag: 1e12, db: 240 };
+        }
+        const mag = (absK * numMag) / denMag;
+        const db = mag < 1e-8 ? -160 : 20 * Math.log10(mag);
+        return { mag, db };
+      }
+
+      function evalMagLinear(sigma, omega, model) {
+        return evalMagAndDb(sigma, omega, model).mag;
+      }
+
+      function getZBounds() {
+        if (state.scale === 'db') {
+          const zMin = state.zMaxDb <= 24 ? DB_MIN : Math.min(-10, state.zMaxDb - 70);
+          return { zMin, zMax: state.zMaxDb };
+        }
+        if (state.scale === 'log') {
+          return { zMin: state.zMaxLog - 3.0, zMax: state.zMaxLog };
+        }
+        return { zMin: 0, zMax: state.zMaxLinear };
+      }
+
+      function transformZ(magLinear, dbOpt) {
+        const { zMin, zMax } = getZBounds();
+        if (state.scale === 'db') {
+          const db = Number.isFinite(dbOpt) ? dbOpt : 20 * Math.log10(Math.max(magLinear, 1e-8));
+          return Math.max(zMin, Math.min(zMax, db));
+        }
+        if (state.scale === 'log') {
+          const lg = Number.isFinite(dbOpt) ? dbOpt / 20 : Math.log10(Math.max(magLinear, 1e-8));
+          return Math.max(zMin, Math.min(zMax, lg));
+        }
+        return Math.min(zMax, magLinear);
+      }
+
+      function toSuperscript(exp) {
+        const supMap = {
+          '-': '⁻',
+          '0': '⁰',
+          '1': '¹',
+          '2': '²',
+          '3': '³',
+          '4': '⁴',
+          '5': '⁵',
+          '6': '⁶',
+          '7': '⁷',
+          '8': '⁸',
+          '9': '⁹'
+        };
+        return String(exp)
+          .split('')
+          .map((ch) => supMap[ch] || ch)
+          .join('');
+      }
+
+      function formatLogLabel(val) {
+        if (val >= 1000 || val <= 0.001) {
+          const exp = Math.round(Math.log10(val));
+          if (Math.abs(val / Math.pow(10, exp) - 1) < 1e-3) {
+            return `10${toSuperscript(exp)}`;
+          }
+          const mant = val / Math.pow(10, Math.floor(Math.log10(val)));
+          const flExp = Math.floor(Math.log10(val));
+          const mClean = Math.round(mant * 10) / 10;
+          return `${mClean}·10${toSuperscript(flExp)}`;
+        }
+        if (val >= 10) return String(Math.round(val * 10) / 10);
+        if (val >= 1) return String(Math.round(val * 100) / 100);
+        if (val >= 0.01) return String(Number(val.toPrecision(2)));
+        return val.toExponential(0);
+      }
+
+      function getBodeCharFreqs(model) {
+        if (model.kind !== 'bode') return [];
+        return model.wp.concat(model.wz).map((w) => Math.abs(w)).filter((w) => w > 1e-12);
+      }
+
+      function buildLogTicks(logMin, logMax) {
+        const span = logMax - logMin;
+        const mults =
+          span < 0.9
+            ? [1, 1.5, 2, 3, 4, 5, 7]
+            : span < 2.2
+              ? [1, 2, 5]
+              : [1];
+        const dStart = Math.floor(logMin) - 1;
+        const dEnd = Math.ceil(logMax) + 1;
+        const vals = [];
+        const text = [];
+        for (let d = dStart; d <= dEnd; d++) {
+          const base = Math.pow(10, d);
+          for (let i = 0; i < mults.length; i++) {
+            const v = mults[i] * base;
+            const lv = Math.log10(v);
+            if (lv >= logMin - 1e-6 && lv <= logMax + 1e-6) {
+              vals.push(lv);
+              text.push(formatLogLabel(v));
+            }
+          }
+        }
+        return { vals, text };
+      }
+
+      function get3dOmegaRange(res, model) {
+        const bodeFreqs = getBodeCharFreqs(model);
+        if (state.yScale3d === 'log') {
+          if (state.omegaRange3dLog) {
+            return {
+              isLog: true,
+              yPlotMin: state.omegaRange3dLog[0],
+              yPlotMax: state.omegaRange3dLog[1],
+              wPhysMin: Math.pow(10, state.omegaRange3dLog[0]),
+              wPhysMax: Math.pow(10, state.omegaRange3dLog[1])
+            };
+          }
+          if (model.kind === 'bode') {
+            const minF = bodeFreqs.length ? Math.min(...bodeFreqs) : 1000;
+            const maxF = bodeFreqs.length ? Math.max(...bodeFreqs) : 1000;
+            const logMin = Math.floor(Math.log10(minF) - 1.0);
+            const logMax = Math.max(logMin + 3, Math.ceil(Math.log10(maxF) + 1.5));
+            return {
+              isLog: true,
+              yPlotMin: logMin,
+              yPlotMax: logMax,
+              wPhysMin: Math.pow(10, logMin),
+              wPhysMax: Math.pow(10, logMax)
+            };
+          }
+          const refW = res.effWn && res.effWn > 0 ? res.effWn : 2.5;
+          let logMin = -1;
+          let logMax = 2;
+          if (refW < 0.25 || refW > 20) {
+            const centerLog = Math.log10(refW);
+            logMin = Math.floor(centerLog - 1.4);
+            logMax = Math.max(logMin + 3, Math.ceil(centerLog + 1.6));
+          }
+          return {
+            isLog: true,
+            yPlotMin: logMin,
+            yPlotMax: logMax,
+            wPhysMin: Math.pow(10, logMin),
+            wPhysMax: Math.pow(10, logMax)
+          };
+        }
+
+        let span;
+        if (state.omegaSpan3dLinearCustom !== null) {
+          span = state.omegaSpan3dLinearCustom;
+        } else if (model.kind === 'bode') {
+          const maxF = bodeFreqs.length ? Math.max(...bodeFreqs) : 1000;
+          span = Math.max(2.0, maxF * 2.5);
+        } else {
+          const maxPoleIm = model.poles.length ? Math.max(...model.poles.map((p) => Math.abs(p.im))) : 0;
+          span = Math.max(state.omegaSpan3dLinear, maxPoleIm > 6.3 ? maxPoleIm * 1.3 : 0);
+        }
+        const wMin = state.yMode3d === 'pos' ? 0 : -span;
+        const wMax = span;
+        return {
+          isLog: false,
+          yPlotMin: wMin,
+          yPlotMax: wMax,
+          wPhysMin: wMin,
+          wPhysMax: wMax
+        };
+      }
+
+      function symlogForward(s, C) {
+        return Math.sign(s) * Math.log10(1 + Math.abs(s) / C);
+      }
+
+      function symlogInverse(u, C) {
+        return Math.sign(u) * C * (Math.pow(10, Math.abs(u)) - 1);
+      }
+
+      function buildSymlogTicks(sigmaMin, sigmaMax, C) {
+        const rawVals = [0];
+        const minExp = Math.floor(Math.log10(C));
+        const maxAbs = Math.max(Math.abs(sigmaMin), Math.abs(sigmaMax), C);
+        const maxExp = Math.ceil(Math.log10(maxAbs)) + 1;
+        const decades = maxExp - minExp;
+        const mults = decades <= 2 ? [1, 2, 5] : [1];
+
+        for (let d = minExp; d <= maxExp; d++) {
+          const base = Math.pow(10, d);
+          for (let i = 0; i < mults.length; i++) {
+            const v = mults[i] * base;
+            if (-v >= sigmaMin - 1e-9 && -v <= sigmaMax + 1e-9) rawVals.push(-v);
+            if (v >= sigmaMin - 1e-9 && v <= sigmaMax + 1e-9) rawVals.push(v);
+          }
+        }
+        rawVals.sort((a, b) => a - b);
+        const vals = [];
+        const text = [];
+        for (let i = 0; i < rawVals.length; i++) {
+          const v = rawVals[i];
+          const u = symlogForward(v, C);
+          if (vals.length > 0 && Math.abs(u - vals[vals.length - 1]) < 0.14) continue;
+          vals.push(u);
+          if (Math.abs(v) < 1e-9) {
+            text.push('0');
+          } else {
+            text.push((v < 0 ? '−' : '') + formatLogLabel(Math.abs(v)));
+          }
+        }
+        return { vals, text };
+      }
+
+      // Auto-scale σ bounds from pole locations: [-1.5 * max(|σ_pole|), +0.3 * max(|σ_pole|)]
+      function computeSigmaBounds(poles, zeros, sliceMode) {
+        const anchorPts = poles.length ? poles : zeros;
+        const anchorRe = anchorPts.map((p) => p.re);
+        const maxAbsPole = anchorRe.length ? Math.max(...anchorRe.map(Math.abs)) : 2.5;
+        const S = Math.max(maxAbsPole, 0.25);
+
+        const minNegPole = anchorRe.length ? Math.min(0, ...anchorRe) : -2.5;
+        const maxPosPole = anchorRe.length ? Math.max(0, ...anchorRe) : 0;
+
+        let sigmaMin = minNegPole < 0 ? 1.5 * minNegPole : -1.5 * S;
+        if (sigmaMin > -0.3 * S) sigmaMin = -0.3 * S;
+
+        let sigmaMax = maxPosPole > 0 ? 1.5 * maxPosPole : 0.3 * S;
+        if (sigmaMax < 0.3 * S) sigmaMax = 0.3 * S;
+
+        const isSymlog = state.xScale3d === 'symlog';
+
+        // Keep RHP zeros (e.g., Miller RHP zero or All-pass) inside view when RHP is shown
+        if (sliceMode !== 'lhp' && zeros.length > 0) {
+          const rhpZeros = zeros.filter((z) => z.re > 1e-6 && (isSymlog || z.re <= 2.5 * S));
+          if (rhpZeros.length > 0) {
+            const maxRhpZero = Math.max(...rhpZeros.map((z) => z.re));
+            sigmaMax = Math.max(sigmaMax, 1.35 * maxRhpZero);
+          }
+        }
+
+        const sigmaMaxPlot = sliceMode === 'lhp' ? Math.max(0.04 * Math.abs(sigmaMin), 0.02) : sigmaMax;
+
+        // Symlog linear threshold C anchored to smallest non-zero pole |σ|
+        const nonZeroSig = anchorRe.map(Math.abs).filter((v) => v > 1e-6);
+        const minAbsSig = nonZeroSig.length ? Math.min(...nonZeroSig) : 0.5;
+        const symlogC = Math.pow(10, Math.floor(Math.log10(Math.max(minAbsSig * 0.5, 1e-4))));
+
+        const xPlotMin = isSymlog ? symlogForward(sigmaMin, symlogC) : sigmaMin;
+        const xPlotMaxR = isSymlog ? symlogForward(sigmaMax, symlogC) : sigmaMax;
+        const xPlotMaxAxis =
+          sliceMode === 'lhp'
+            ? isSymlog
+              ? 0.06 * Math.abs(xPlotMin)
+              : sigmaMaxPlot
+            : xPlotMaxR;
+
+        return {
+          isSymlog,
+          symlogC,
+          sigmaMin,
+          sigmaMax,
+          sigmaMaxPlot,
+          xPlotMin,
+          xPlotMaxR,
+          xPlotMaxAxis,
+          mapX: (s) => (isSymlog ? symlogForward(s, symlogC) : s),
+          invX: (u) => (isSymlog ? symlogInverse(u, symlogC) : u)
+        };
+      }
+
+      // Compute exact physical radius r_cap around pole p where |H(s)| reaches the 3D ceiling zMax
+      function estimatePoleCapRadius(p, model, zMax, domainSpan) {
+        const magCap =
+          state.scale === 'db'
+            ? Math.pow(10, zMax / 20)
+            : state.scale === 'log'
+              ? Math.pow(10, zMax)
+              : Math.max(zMax, 0.1);
+
+        let rCap;
+        if (model.kind === 'bode') {
+          const wp0 = p.wp;
+          let mu = 0;
+          let lnOther = Math.log(Math.max(Math.abs(model.K), 1e-12));
+          for (let i = 0; i < model.wz.length; i++) {
+            const wz = model.wz[i];
+            const f = Math.abs(1 - wp0 / wz);
+            lnOther += Math.log(Math.max(f, 1e-12));
+          }
+          for (let j = 0; j < model.wp.length; j++) {
+            const wp = model.wp[j];
+            if (Math.abs(wp - wp0) <= Math.max(1e-9, Math.abs(wp0) * 1e-6)) {
+              mu++;
+            } else {
+              const f = Math.abs(1 - wp0 / wp);
+              lnOther -= Math.log(Math.max(f, 1e-12));
+            }
+          }
+          mu = Math.max(1, mu);
+          const lnRatio = (lnOther - Math.log(magCap)) / mu;
+          rCap = Math.abs(wp0) * Math.exp(Math.max(-18, Math.min(18, lnRatio)));
+        } else {
+          const p2Re = p.re * p.re - p.im * p.im;
+          const p2Im = 2 * p.re * p.im;
+          const nRe = model.b2 * p2Re + model.b1 * p.re + model.b0;
+          const nIm = model.b2 * p2Im + model.b1 * p.im;
+          const numMag = Math.abs(model.K) * Math.hypot(nRe, nIm);
+
+          const dpRe = 2 * model.a2 * p.re + model.a1;
+          const dpIm = 2 * model.a2 * p.im;
+          const denDeriv = Math.hypot(dpRe, dpIm);
+
+          if (denDeriv > 1e-7) {
+            rCap = numMag / (denDeriv * magCap);
+          } else if (Math.abs(model.a2) > 1e-9) {
+            rCap = Math.sqrt(numMag / (Math.abs(model.a2) * magCap));
+          } else {
+            rCap = domainSpan * 0.02;
+          }
+        }
+        if (!Number.isFinite(rCap) || rCap <= 0) rCap = domainSpan * 0.02;
+        return Math.max(domainSpan * 1e-5, Math.min(domainSpan * 0.2, rCap));
+      }
+
+      function buildCylinderTrace(cx, cy, rx, ry, zMin, zMax, colorHex) {
+        const segs = 20;
+        const x0 = [];
+        const y0 = [];
+        const z0 = [];
+        const z1 = [];
+        const ones = [];
+        for (let i = 0; i <= segs; i++) {
+          const th = (2 * Math.PI * i) / segs;
+          x0.push(cx + rx * Math.cos(th));
+          y0.push(cy + ry * Math.sin(th));
+          z0.push(zMin);
+          z1.push(zMax);
+          ones.push(1);
+        }
+        return {
+          type: 'surface',
+          name: 'Cột cực',
+          x: [x0, x0],
+          y: [y0, y0],
+          z: [z0, z1],
+          surfacecolor: [ones, ones],
+          cmin: 0,
+          cmax: 1,
+          colorscale: [
+            [0, colorHex],
+            [1, colorHex]
+          ],
+          opacity: 0.48,
+          showscale: false,
+          lighting: { ambient: 0.85, diffuse: 0.35, specular: 0.2 },
+          hoverinfo: 'skip'
+        };
+      }
+
+      function formatPhysNum(v) {
+        const av = Math.abs(v);
+        if (av === 0) return '0';
+        if (av >= 100 || av < 0.01) return v.toExponential(2);
+        if (av >= 10) return v.toFixed(2);
+        return v.toFixed(3);
+      }
+
+      function computeGridZAndText(sigmaPhysArr, omegaPhysArr, model, realPolesForEdge) {
+        const ny = omegaPhysArr.length;
+        const nx = sigmaPhysArr.length;
+        const z = new Array(ny);
+        const text = new Array(ny);
+        const hasEdgePoles = Array.isArray(realPolesForEdge) && realPolesForEdge.length > 0;
+
+        for (let j = 0; j < ny; j++) {
+          const w = omegaPhysArr[j];
+          const row = new Array(nx);
+          const tRow = new Array(nx);
+          for (let i = 0; i < nx; i++) {
+            const sig = sigmaPhysArr[i];
+            let wEff = w;
+            // In Log ω mode, pull effective ω -> 0 right at the ω_min boundary around real poles (ω_p = 0)
+            // while keeping σ = 0 strictly untouched so the red |H(jω)| slice stays 100% exact.
+            if (j === 0 && hasEdgePoles && Math.abs(sig) > 1e-9) {
+              let pull = 0;
+              for (let k = 0; k < realPolesForEdge.length; k++) {
+                const rp = realPolesForEdge[k];
+                const d = Math.abs(sig - rp.re) / (rp.rCap * 2.4);
+                if (d < 4) {
+                  const guardZero = Math.min(1, Math.abs(sig) / Math.max(1e-6, Math.abs(rp.re) * 0.35));
+                  pull = Math.max(pull, Math.exp(-d * d) * guardZero);
+                }
+              }
+              if (pull > 0) wEff = w * (1 - 0.9999 * pull);
+            }
+            const ev = evalMagAndDb(sig, wEff, model);
+            row[i] = transformZ(ev.mag, ev.db);
+            const dbStr = ev.mag < 1e-12 ? '−∞' : `${ev.db >= 0 ? '+' : ''}${ev.db.toFixed(1)}`;
+            tRow[i] =
+              `<b>|H(s)|</b><br>` +
+              `σ = ${formatPhysNum(sig)} Np/s<br>` +
+              `ω = ${formatPhysNum(w)} rad/s<br>` +
+              `|H(s)| = ${formatPhysNum(ev.mag)} (${dbStr} dB)`;
+          }
+          z[j] = row;
+          text[j] = tRow;
+        }
+        return { z, text };
+      }
+
+      // Build sorted unique grid with extra adaptive knots near pole & zero coordinates
+      function buildAdaptiveAxis(minVal, maxVal, baseCount, extraKnots) {
+        const pts = [];
+        for (let i = 0; i < baseCount; i++) {
+          pts.push(minVal + (maxVal - minVal) * (i / (baseCount - 1)));
+        }
+        for (let i = 0; i < extraKnots.length; i++) {
+          const v = extraKnots[i];
+          if (Number.isFinite(v) && v >= minVal && v <= maxVal) {
+            pts.push(v);
+          }
+        }
+        pts.sort((a, b) => a - b);
+        const tol = Math.max(1e-8, (maxVal - minVal) * 1e-6);
+        const dedup = [pts[0]];
+        for (let i = 1; i < pts.length; i++) {
+          if (pts[i] - dedup[dedup.length - 1] > tol) {
+            dedup.push(pts[i]);
+          }
+        }
+        if (Math.abs(dedup[dedup.length - 1] - maxVal) > tol) {
+          dedup.push(maxVal);
+        } else {
+          dedup[dedup.length - 1] = maxVal;
+        }
+        if (Math.abs(dedup[0] - minVal) > tol) {
+          dedup.unshift(minVal);
+        } else {
+          dedup[0] = minVal;
+        }
+        return dedup;
+      }
+
+      function computeMetrics(model) {
+        const { zeta, wn, topology } = state;
+        const absK = Math.abs(model.K);
+        const invSqrt2 = Math.SQRT1_2;
+
+        if (topology === 'bpf') {
+          return {
+            hasPeak: absK > 1e-12,
+            wr: wn,
+            mrLinear: absK,
+            bw: 2 * zeta * wn,
+            bwLabel: 'Băng thông −3 dB (Δω)',
+            effWn: wn,
+            effZeta: zeta,
+            qVal: 1 / (2 * zeta),
+            unityFreq: null
+          };
+        }
+
+        if (topology === 'lpf' || topology === 'hpf') {
+          const term = 1 - 2 * zeta * zeta;
+          const u3db = Math.sqrt(term + Math.sqrt(term * term + 1));
+          const hasPeak = absK > 1e-12 && zeta < invSqrt2 - 1e-4;
+          const mrBase = hasPeak ? 1 / (2 * zeta * Math.sqrt(Math.max(1e-9, 1 - zeta * zeta))) : 1.0;
+          const wr =
+            topology === 'lpf'
+              ? hasPeak
+                ? wn * Math.sqrt(Math.max(0, term))
+                : 0
+              : hasPeak
+                ? wn / Math.sqrt(Math.max(1e-9, term))
+                : null;
+          return {
+            hasPeak,
+            wr,
+            mrLinear: absK * mrBase,
+            bw: topology === 'lpf' ? wn * u3db : wn / u3db,
+            bwLabel: 'Tần số cắt −3 dB (ωc)',
+            effWn: wn,
+            effZeta: zeta,
+            qVal: 1 / (2 * zeta),
+            unityFreq: null
+          };
+        }
+
+        // Bode factored mode: log-spaced high-precision scan across all characteristic frequencies
+        const freqs = getBodeCharFreqs(model);
+        const dcMag = absK;
+        const dcDb = dcMag > 1e-12 ? 20 * Math.log10(dcMag) : -160;
+        const domPole = model.wp.length ? Math.min(...model.wp.map(Math.abs)) : null;
+
+        if (freqs.length === 0 || absK < 1e-15) {
+          return {
+            hasPeak: false,
+            wr: null,
+            mrLinear: dcMag,
+            dcMag,
+            dcDb,
+            domPole,
+            bw: null,
+            bwLabel: 'Tần số cắt −3 dB (ωc)',
+            isFlat: true,
+            effWn: null,
+            effZeta: null,
+            qVal: null,
+            unityFreq: null
+          };
+        }
+
+        const minF = Math.min(...freqs);
+        const maxF = Math.max(...freqs);
+        const logLo = Math.log10(minF) - 3.0;
+        const logHi = Math.log10(maxF) + 4.0 + Math.max(0, Math.log10(Math.max(absK, 1)));
+        const steps = 1400;
+
+        let maxMag = dcMag;
+        let minMag = dcMag;
+        let wBest = 0;
+        let prevW = 0;
+        let prevM = dcMag;
+        let bw = null;
+        let unityFreq = null;
+        const thresh3db = dcMag * invSqrt2;
+
+        // Exact analytical -3 dB for single real pole (0 zeros)
+        const isSinglePoleOnly = model.wp.length === 1 && model.wz.length === 0;
+        if (isSinglePoleOnly) {
+          bw = Math.abs(model.wp[0]);
+        }
+
+        for (let i = 0; i <= steps; i++) {
+          const exp = logLo + ((logHi - logLo) * i) / steps;
+          const w = Math.pow(10, exp);
+          const m = evalMagAndDb(0, w, model).mag;
+          if (m > maxMag) {
+            maxMag = m;
+            wBest = w;
+          }
+          if (m < minMag) minMag = m;
+
+          if (bw === null && prevM >= thresh3db && m < thresh3db) {
+            // Bisection in log-frequency space for 5-digit accuracy
+            let lo = prevW > 0 ? prevW : w * 0.1;
+            let hi = w;
+            for (let it = 0; it < 24; it++) {
+              const mid = Math.sqrt(lo * hi);
+              if (evalMagAndDb(0, mid, model).mag >= thresh3db) lo = mid;
+              else hi = mid;
+            }
+            bw = Math.sqrt(lo * hi);
+          }
+
+          if (unityFreq === null && absK > 1.001 && prevM >= 1.0 && m < 1.0) {
+            let lo = prevW > 0 ? prevW : w * 0.1;
+            let hi = w;
+            for (let it = 0; it < 24; it++) {
+              const mid = Math.sqrt(lo * hi);
+              if (evalMagAndDb(0, mid, model).mag >= 1.0) lo = mid;
+              else hi = mid;
+            }
+            unityFreq = Math.sqrt(lo * hi);
+          }
+
+          prevW = w;
+          prevM = m;
+        }
+
+        const isFlat = maxMag > 1e-12 && (maxMag - minMag) / maxMag < 1e-3;
+        const hasPeak = !isFlat && wBest > 0 && maxMag > dcMag * 1.015;
+
+        return {
+          hasPeak,
+          wr: hasPeak ? wBest : null,
+          mrLinear: maxMag,
+          dcMag,
+          dcDb,
+          domPole,
+          bw,
+          bwLabel: isFlat ? 'Độ phẳng |H(jω)|' : 'Tần số cắt −3 dB (ωc)',
+          isFlat,
+          effWn: null,
+          effZeta: null,
+          qVal: null,
+          unityFreq
+        };
+      }
+
+      function fmt(n, digits = 2) {
+        if (n === null || n === undefined || !Number.isFinite(n)) return '–';
+        return n.toFixed(digits);
+      }
+
+      function formatFreqFormula(w) {
+        const aw = Math.abs(w);
+        if (aw === 0) return '0';
+        const exp = Math.floor(Math.log10(aw));
+        if (aw >= 1e4 || aw < 0.01) {
+          const mant = aw / Math.pow(10, exp);
+          const mRound = Math.round(mant * 100) / 100;
+          if (Math.abs(mRound - 1) < 1e-6) {
+            return `10<sup>${exp}</sup>`;
+          }
+          // Show clean integers like 60000 as-is when < 1e5, scientific above 1e5
+          if (aw < 1e5 && Number.isInteger(aw)) return String(aw);
+          return `${trimNum(mRound)}×10<sup>${exp}</sup>`;
+        }
+        return trimNum(aw);
+      }
+
+      function formatGainFormula(K) {
+        const ak = Math.abs(K);
+        if (ak === 0) return '0';
+        const sign = K < 0 ? '−' : '';
+        if (ak >= 1e5 || ak < 0.01) {
+          const exp = Math.floor(Math.log10(ak));
+          const mant = Math.round((ak / Math.pow(10, exp)) * 100) / 100;
+          if (Math.abs(mant - 1) < 1e-6) return `${sign}10<sup>${exp}</sup>`;
+          return `${sign}${trimNum(mant)}×10<sup>${exp}</sup>`;
+        }
+        return sign + trimNum(ak);
+      }
+
+      function formatFreqReadout(w) {
+        if (w === null || w === undefined || !Number.isFinite(w)) return '–';
+        const aw = Math.abs(w);
+        if (aw === 0) return '0';
+        const sign = w < 0 ? '−' : '';
+        if (aw >= 1e5 || aw < 0.01) {
+          const exp = Math.floor(Math.log10(aw));
+          const mant = aw / Math.pow(10, exp);
+          const mStr = Math.abs(mant - 1) < 0.005 ? '' : `${mant.toFixed(2).replace(/\.00$/, '')}×`;
+          return `${sign}${mStr}10${toSuperscript(exp)}`;
+        }
+        if (aw >= 100) return `${sign}${Math.round(aw * 10) / 10}`;
+        return `${sign}${aw.toFixed(2)}`;
+      }
+
+      function formatBodeFactorList(list, wrapSingle = false) {
+        if (!list.length) return '1';
+        const wrap = wrapSingle || list.length > 1;
+        return list
+          .map((w) => {
+            const signOp = w >= 0 ? ' + ' : ' − ';
+            const body = `1${signOp}s/${formatFreqFormula(Math.abs(w))}`;
+            return wrap ? `(${body})` : body;
+          })
+          .join('');
+      }
+
+      function trimNum(n) {
+        if (Math.abs(n) < 1e-9) return '0';
+        const rounded = Math.round(n * 100) / 100;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, '');
+      }
+
+      function formatPoly(c2, c1, c0) {
+        const terms = [
+          { c: c2, sym: 's²' },
+          { c: c1, sym: 's' },
+          { c: c0, sym: '' }
+        ];
+        let out = '';
+        for (let i = 0; i < terms.length; i++) {
+          const { c, sym } = terms[i];
+          if (Math.abs(c) < 1e-6) continue;
+          const neg = c < 0;
+          const absC = Math.abs(c);
+          const coefStr = sym && Math.abs(absC - 1) < 1e-6 ? '' : trimNum(absC);
+          if (!out) {
+            out += (neg ? '−' : '') + coefStr + sym;
+          } else {
+            out += (neg ? ' − ' : ' + ') + coefStr + sym;
+          }
+        }
+        return out || '0';
+      }
+
+      function formatRoots(roots) {
+        if (!roots.length) return 'Không có';
+        if (roots.length === 1) return formatFreqReadout(roots[0].re);
+        if (roots.length === 2 && Math.abs(roots[0].im) > 1e-6) {
+          return `${fmt(roots[0].re, 3)} ± j${fmt(Math.abs(roots[0].im), 3)}`;
+        }
+        if (roots.length === 2 && Math.abs(roots[0].re - roots[1].re) <= Math.max(1e-5, Math.abs(roots[0].re) * 1e-5)) {
+          return `${formatFreqReadout(roots[0].re)} (kép)`;
+        }
+        return roots.map((r) => formatFreqReadout(r.re)).join(', ');
+      }
+
+      // Update Sidebar Readouts & Equations
+      function updateReadouts(model, res) {
+        const { zeta, wn, topology } = state;
+        const { poles, zeros } = model;
+        const K = model.K;
+        const kAbs = Math.abs(K);
+
+        // Update gain dB badge
+        if (kAbs < 1e-12) {
+          el.gainDbBadge.textContent = '−∞ dB';
+        } else {
+          const kDb = 20 * Math.log10(kAbs);
+          const invNote = K < 0 ? ' · đảo pha' : '';
+          el.gainDbBadge.textContent = `${kDb >= 0 ? '+' : ''}${fmt(kDb, 1)} dB${invNote}`;
+        }
+
+        // Symbolic & numeric formula
+        if (model.kind === 'bode') {
+          const nP = model.wp.length;
+          const nZ = model.wz.length;
+          let symNum;
+          let symDen;
+          if (nZ === 0) {
+            symNum = '1';
+          } else if (nZ === 1) {
+            symNum = '1 + <i>s</i>/<i>ω</i><sub>z</sub>';
+          } else {
+            symNum = '∏(1 + <i>s</i>/<i>ω</i><sub>z<sub>i</sub></sub>)';
+          }
+          if (nP === 0) {
+            symDen = '1';
+          } else if (nP === 1) {
+            symDen = '1 + <i>s</i>/<i>ω</i><sub>p</sub>';
+          } else {
+            symDen = '∏(1 + <i>s</i>/<i>ω</i><sub>p<sub>j</sub></sub>)';
+          }
+
+          el.symbolicEq.innerHTML =
+            `<span><i>H</i>(<i>s</i>) = <i>K</i> ·</span>` +
+            `<span class="frac"><span class="frac-num">${symNum}</span><span class="frac-den">${symDen}</span></span>`;
+
+          const numStr = formatBodeFactorList(model.wz, false);
+          const denStr = formatBodeFactorList(model.wp, false);
+          if (nP === 0 && nZ === 0) {
+            el.numericEq.innerHTML = `<span>H(s) = ${formatGainFormula(K)}</span>`;
+          } else {
+            el.numericEq.innerHTML =
+              `<span>H(s) = ${formatGainFormula(K)} ·</span>` +
+              `<span class="frac"><span class="frac-num">${numStr}</span><span class="frac-den">${denStr}</span></span>`;
+          }
+
+          // Stability & order badge
+          const rhpZerosCount = zeros.filter((z) => z.re > 1e-9).length;
+          const rhpZeroNote = rhpZerosCount > 0 ? ` (${rhpZerosCount} RHP zero)` : '';
+          if (poles.length === 0) {
+            el.bodeStatusPill.textContent = `0 cực · ${nZ} zero${rhpZeroNote}`;
+            el.bodeStatusPill.className = 'pill damped';
+          } else {
+            const maxRe = Math.max(...poles.map((p) => p.re));
+            if (maxRe < -1e-9) {
+              el.bodeStatusPill.textContent = `${nP} cực · ${nZ} zero${rhpZeroNote} · Ổn định`;
+              el.bodeStatusPill.className = 'pill butterworth';
+            } else {
+              el.bodeStatusPill.textContent = `${nP} cực · ${nZ} zero · Mất ổn định (cực RHP)`;
+              el.bodeStatusPill.className = 'pill resonant';
+            }
+          }
+        } else {
+          let symNum;
+          if (topology === 'lpf') symNum = 'ω<sub>n</sub><sup>2</sup>';
+          else if (topology === 'bpf') symNum = '2ζω<sub>n</sub>s';
+          else symNum = 's<sup>2</sup>';
+
+          el.symbolicEq.innerHTML =
+            `<span><i>H</i>(<i>s</i>) = <i>K</i> ·</span>` +
+            `<span class="frac"><span class="frac-num">${symNum}</span><span class="frac-den"><i>s</i><sup>2</sup> + 2<i>ζω</i><sub>n</sub><i>s</i> + <i>ω</i><sub>n</sub><sup>2</sup></span></span>`;
+
+          const numPolyStr = formatPoly(K * model.b2, K * model.b1, K * model.b0);
+          const denPolyStr = formatPoly(model.a2, model.a1, model.a0);
+          el.numericEq.innerHTML =
+            `<span>H(s) =</span>` +
+            `<span class="frac"><span class="frac-num">${numPolyStr}</span><span class="frac-den">${denPolyStr}</span></span>`;
+
+          let pillText, pillClass;
+          if (zeta < Math.SQRT1_2 - 0.008) {
+            pillText = 'Tắt dần yếu · Có đỉnh cộng hưởng (2 cực phức)';
+            pillClass = 'pill resonant';
+          } else if (Math.abs(zeta - Math.SQRT1_2) <= 0.008) {
+            pillText = 'Butterworth (ζ ≈ 1/√2) · Phẳng tối đa';
+            pillClass = 'pill butterworth';
+          } else if (zeta < 0.995) {
+            pillText = 'Tắt dần yếu · Không cộng hưởng (2 cực phức)';
+            pillClass = 'pill damped';
+          } else if (Math.abs(zeta - 1.0) <= 0.005) {
+            pillText = 'Tắt dần tới hạn (Cực kép thực)';
+            pillClass = 'pill butterworth';
+          } else {
+            pillText = 'Quá tắt dần (2 cực thực phân biệt)';
+            pillClass = 'pill overdamped';
+          }
+          el.regimePill.textContent = pillText;
+          el.regimePill.className = pillClass;
+        }
+
+        // Poles & Zeros readout
+        const pStr = `p: ${formatRoots(poles)}`;
+        const zStr = zeros.length ? `  |  z: ${formatRoots(zeros)}` : '';
+        el.metricPoles.textContent = pStr + zStr;
+
+        // Metric tiles adapted cleanly for Standard vs Bode mode
+        if (model.kind === 'bode') {
+          const dcDbStr = res.dcMag < 1e-12 ? '−∞ dB' : `${res.dcDb >= 0 ? '+' : ''}${fmt(res.dcDb, 1)} dB`;
+          el.metricMrLabel.innerHTML = 'Độ lợi DC |H(0)|';
+          el.metricMr.textContent = `${formatFreqReadout(res.dcMag)} (${dcDbStr})`;
+
+          el.metricWrLabel.innerHTML = res.hasPeak ? 'Đỉnh cực đại ω<sub>peak</sub>' : 'Cực trội ω<sub>p,min</sub>';
+          el.metricWr.textContent = res.hasPeak
+            ? `${formatFreqReadout(res.wr)} rad/s`
+            : res.domPole !== null
+              ? `${formatFreqReadout(res.domPole)} rad/s`
+              : '–';
+
+          el.metricQLabel.innerHTML = 'Tần số đơn vị ω<sub>u</sub> (0 dB)';
+          el.metricQ.textContent = res.unityFreq !== null ? `${formatFreqReadout(res.unityFreq)} rad/s` : '–';
+
+          el.metricBwLabel.textContent = res.bwLabel;
+          el.metricBw.textContent = res.isFlat
+            ? `|H(jω)| ≡ ${formatFreqReadout(res.dcMag)}`
+            : res.bw !== null
+              ? `${formatFreqReadout(res.bw)} rad/s`
+              : '–';
+        } else {
+          el.metricMrLabel.innerHTML = 'Đỉnh cộng hưởng M<sub>r</sub>';
+          el.metricWrLabel.innerHTML = 'Tần số cộng hưởng ω<sub>r</sub>';
+          el.metricQLabel.innerHTML = 'Hệ số phẩm chất Q';
+
+          const mrDb = 20 * Math.log10(Math.max(res.mrLinear, 1e-8));
+          const dbTxt = res.mrLinear < 1e-8 ? '−∞ dB' : `${mrDb >= 0 ? '+' : ''}${fmt(mrDb, 1)} dB`;
+          if (res.hasPeak && res.wr !== null) {
+            el.metricMr.textContent = `${formatFreqReadout(res.mrLinear)} (${dbTxt})`;
+            el.metricWr.textContent = `${fmt(res.wr, 2)} rad/s`;
+          } else {
+            el.metricMr.textContent = `${formatFreqReadout(res.mrLinear)} (${dbTxt})`;
+            el.metricWr.textContent =
+              topology === 'hpf'
+                ? '∞ (Không đỉnh)'
+                : res.wr !== null
+                  ? `${fmt(res.wr, 2)} rad/s`
+                  : '0 rad/s (DC)';
+          }
+          el.metricQ.textContent = res.qVal !== null ? fmt(res.qVal, 2) : '–';
+          el.metricBwLabel.textContent = res.bwLabel;
+          el.metricBw.textContent = res.bw !== null ? `${fmt(res.bw, 2)} rad/s` : '–';
+        }
+      }
+
+      // Cool high-contrast colorscale (ZERO red so the red sigma = 0 cutting plane stands out unmistakably)
+      function getSurfaceColorscale() {
+        return state.dark
+          ? [
+              [0.00, '#0f172a'],
+              [0.18, '#1d4ed8'],
+              [0.42, '#0284c7'],
+              [0.68, '#14b8a6'],
+              [0.88, '#6ee7b7'],
+              [1.00, '#fef9c3']
+            ]
+          : [
+              [0.00, '#1e3a8a'],
+              [0.20, '#0369a1'],
+              [0.45, '#0ea5e9'],
+              [0.70, '#2dd4bf'],
+              [0.88, '#a7f3d0'],
+              [1.00, '#fef08a']
+            ];
+      }
+
+      function getThemeColors() {
+        const fontFamily = '"Fira Sans", "Segoe UI", system-ui, sans-serif';
+        const monoFamily = '"Fira Code", ui-monospace, Consolas, monospace';
+        if (state.dark) {
+          return {
+            bg: '#111827',
+            sceneBg: '#111827',
+            grid: 'rgba(148, 163, 184, 0.20)',
+            minorGrid: 'rgba(148, 163, 184, 0.09)',
+            axis: '#cbd5e1',
+            zeroLine: 'rgba(203, 213, 225, 0.35)',
+            contour: 'rgba(255, 255, 255, 0.20)',
+            poleColor: '#fbbf24',
+            zeroColor: '#60a5fa',
+            lhpFill: 'rgba(96, 165, 250, 0.08)',
+            circleColor: 'rgba(148, 163, 184, 0.45)',
+            redLine: '#ff3b52',
+            redFill2d: 'rgba(255, 59, 82, 0.18)',
+            posShade: 'rgba(255, 59, 82, 0.06)',
+            fontFamily,
+            monoFamily
+          };
+        }
+        return {
+          bg: '#ffffff',
+          sceneBg: '#ffffff',
+          grid: 'rgba(100, 116, 139, 0.20)',
+          minorGrid: 'rgba(100, 116, 139, 0.09)',
+          axis: '#334155',
+          zeroLine: 'rgba(51, 65, 85, 0.35)',
+          contour: 'rgba(15, 23, 42, 0.20)',
+          poleColor: '#d97706',
+          zeroColor: '#1e40af',
+          lhpFill: 'rgba(30, 64, 175, 0.06)',
+          circleColor: 'rgba(100, 116, 139, 0.45)',
+          redLine: '#e11d48',
+          redFill2d: 'rgba(225, 29, 72, 0.13)',
+          posShade: 'rgba(225, 29, 72, 0.045)',
+          fontFamily,
+          monoFamily
+        };
+      }
+
+      // Accessible key-frequency data table fallback (for keyboard/screen-reader & numeric inspection)
+      function updateFreqDataTable(model, res) {
+        if (!el.freqTableBody) return;
+        const candidates = [{ w: 0, label: 'DC (ω = 0)' }];
+
+        if (model.kind === 'bode') {
+          const freqs = getBodeCharFreqs(model);
+          if (freqs.length) {
+            const minF = Math.min(...freqs);
+            const maxF = Math.max(...freqs);
+            candidates.push({ w: minF * 0.1, label: '0.1 × ω_min' });
+            model.wp.forEach((wp, idx) => {
+              candidates.push({
+                w: Math.abs(wp),
+                label: model.wp.length === 1 ? 'Cực ωp' : `Cực ωp${idx + 1}`
+              });
+            });
+            model.wz.forEach((wz, idx) => {
+              candidates.push({
+                w: Math.abs(wz),
+                label: model.wz.length === 1 ? 'Zero ωz' : `Zero ωz${idx + 1}`
+              });
+            });
+            if (res.bw !== null && res.bw > 0) {
+              candidates.push({ w: res.bw, label: 'Cắt −3 dB (ωc)' });
+            }
+            if (res.unityFreq !== null && res.unityFreq > 0) {
+              candidates.push({ w: res.unityFreq, label: 'Đơn vị 0 dB (ωu)' });
+            }
+            candidates.push({ w: maxF * 10, label: '10 × ω_max' });
+          } else {
+            [1, 10, 100].forEach((w) => candidates.push({ w, label: `ω = ${w}` }));
+          }
+        } else {
+          const wn = state.wn;
+          candidates.push({ w: wn * 0.25, label: '0.25 ωn' });
+          candidates.push({ w: wn * 0.5, label: '0.5 ωn' });
+          if (res.hasPeak && res.wr !== null && res.wr > 1e-4) {
+            candidates.push({ w: res.wr, label: 'Cộng hưởng ωr' });
+          }
+          candidates.push({ w: wn, label: 'Tần số riêng ωn' });
+          if (res.bw !== null && res.bw > 0 && state.topology !== 'bpf') {
+            candidates.push({ w: res.bw, label: 'Cắt −3 dB (ωc)' });
+          }
+          candidates.push({ w: wn * 2, label: '2 ωn' });
+          candidates.push({ w: wn * 5, label: '5 ωn' });
+        }
+
+        candidates.sort((a, b) => a.w - b.w);
+        const merged = [];
+        for (let i = 0; i < candidates.length; i++) {
+          const item = candidates[i];
+          if (!Number.isFinite(item.w) || item.w < 0) continue;
+          const prev = merged[merged.length - 1];
+          const tol = prev ? Math.max(1e-6, Math.max(prev.w, item.w) * 0.006) : 0;
+          if (prev && Math.abs(item.w - prev.w) <= tol) {
+            if (!prev.label.includes(item.label)) prev.label += ` · ${item.label}`;
+          } else {
+            merged.push({ w: item.w, label: item.label });
+          }
+        }
+
+        const frag = document.createDocumentFragment();
+        merged.forEach((row) => {
+          const ev = evalMagAndDb(0, row.w, model);
+          const tr = document.createElement('tr');
+
+          const tdLabel = document.createElement('td');
+          tdLabel.textContent = row.label;
+
+          const tdW = document.createElement('td');
+          tdW.textContent = row.w === 0 ? '0' : formatPhysNum(row.w);
+
+          const tdMag = document.createElement('td');
+          tdMag.textContent = ev.mag < 1e-12 ? '0' : formatPhysNum(ev.mag);
+
+          const tdDb = document.createElement('td');
+          tdDb.textContent = ev.mag < 1e-12 ? '−∞' : `${ev.db >= 0 ? '+' : ''}${ev.db.toFixed(2)}`;
+
+          tr.appendChild(tdLabel);
+          tr.appendChild(tdW);
+          tr.appendChild(tdMag);
+          tr.appendChild(tdDb);
+          frag.appendChild(tr);
+        });
+
+        el.freqTableBody.innerHTML = '';
+        el.freqTableBody.appendChild(frag);
+      }
+
+      function updateSrSummary(model, res) {
+        if (!el.srSummary || state.animating) return;
+        const modeName =
+          model.kind === 'bode'
+            ? `Dạng chuẩn Bode (${model.wp.length} cực, ${model.wz.length} zero)`
+            : `Mạch bậc 2 ${state.topology.toUpperCase()}, zeta ${state.zeta.toFixed(2)}, omega n ${state.wn.toFixed(2)} rad/s`;
+        const bwTxt = res.bw !== null ? `, tần số cắt trừ 3 dB tại ${formatFreqReadout(res.bw)} rad/s` : '';
+        el.srSummary.textContent = `Đang hiển thị ${modeName}, độ lợi DC K = ${formatGainInput(model.K)}${bwTxt}.`;
+      }
+
+      function exportFreqCsv() {
+        const model = getActiveModel();
+        const res = computeMetrics(model);
+        const defaults = getDefaultFreqRanges(model, res);
+        const activeX =
+          state.freqZoom && Array.isArray(state.freqZoom.x) ? state.freqZoom.x : defaults.xRange;
+        const x0 = Math.min(activeX[0], activeX[1]);
+        const x1 = Math.max(activeX[0], activeX[1]);
+
+        const sampleWs =
+          state.freqXScale === 'log'
+            ? buildLogSampleAxis(x0, x1, 240, [])
+            : buildAdaptiveAxis(x0, x1, 240, []);
+
+        const lines = ['omega_rad_s,mag_linear,mag_db'];
+        for (let i = 0; i < sampleWs.length; i++) {
+          const w = sampleWs[i];
+          const ev = evalMagAndDb(0, w, model);
+          const dbStr = ev.mag < 1e-12 ? '-160.0000' : ev.db.toFixed(4);
+          lines.push(`${w.toPrecision(6)},${ev.mag.toPrecision(6)},${dbStr}`);
+        }
+
+        const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `transfer-function-${state.topology}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Main render function
+      function renderAll() {
+        if (typeof Plotly === 'undefined') return;
+
+        const { sliceMode, scale, yScale3d, yMode3d, showRedPlane, showPoles, showContours } = state;
+        const isLogY3d = yScale3d === 'log';
+        const isLogZ3d = scale === 'log';
+        const model = getActiveModel();
+        const { poles, zeros } = model;
+        const res = computeMetrics(model);
+        const { zMin, zMax } = getZBounds();
+        const sigmaBounds = computeSigmaBounds(poles, zeros, sliceMode);
+        const yRange3d = get3dOmegaRange(res, model);
+        const theme = getThemeColors();
+        const colorscale = getSurfaceColorscale();
+        const zTitle =
+          scale === 'db'
+            ? '20·log₁₀|H(s)| (dB)'
+            : isLogZ3d
+              ? '|H(s)| (Log)'
+              : '|H(s)|';
+
+        updateReadouts(model, res);
+        updateFreqDataTable(model, res);
+        updateSrSummary(model, res);
+
+        // Compute exact cap radius r_cap for every pole so adaptive mesh builds crisp full-height peaks
+        const domainSpan = Math.max(
+          sigmaBounds.sigmaMax - sigmaBounds.sigmaMin,
+          isLogY3d ? Math.max(2, res.effWn || res.domPole || 2.5) : yRange3d.wPhysMax - yRange3d.wPhysMin
+        );
+        const polesWithCap = poles.map((p) => ({
+          re: p.re,
+          im: p.im,
+          wp: p.wp,
+          rCap: estimatePoleCapRadius(p, model, zMax, domainSpan)
+        }));
+
+        // Multi-scale adaptive knot rings around every pole & zero
+        const xPlotLExtra = [];
+        const xPlotRExtra = [];
+        const omegaExtra = [];
+        if (!isLogY3d) omegaExtra.push(0);
+        if (res.effWn !== null && res.effWn > 0) {
+          omegaExtra.push(res.effWn);
+          if (!isLogY3d) omegaExtra.push(-res.effWn);
+        }
+        if (res.hasPeak && res.wr !== null && res.wr > 0) {
+          omegaExtra.push(res.wr);
+          if (!isLogY3d) omegaExtra.push(-res.wr);
+        }
+        if (model.kind === 'bode') {
+          getBodeCharFreqs(model).forEach((wf) => {
+            omegaExtra.push(wf);
+            if (!isLogY3d) omegaExtra.push(-wf);
+          });
+        }
+
+        const poleRingMults = [0, 0.2, 0.45, 0.75, 0.95, 1.05, 1.35, 1.9, 2.8, 4.5, 7.5];
+        const realPolesForEdge = [];
+
+        polesWithCap.forEach((p) => {
+          const r = p.rCap;
+          poleRingMults.forEach((m) => {
+            const deltas = m === 0 ? [0] : [-m * r, m * r];
+            deltas.forEach((d) => {
+              const sx = p.re + d;
+              if (sx >= sigmaBounds.sigmaMin && sx <= 0) xPlotLExtra.push(sigmaBounds.mapX(sx));
+              if (sx >= 0 && sx <= sigmaBounds.sigmaMax) xPlotRExtra.push(sigmaBounds.mapX(sx));
+
+              if (isLogY3d) {
+                if (p.im > 1e-6) {
+                  const wy = p.im + d;
+                  if (wy > yRange3d.wPhysMin && wy < yRange3d.wPhysMax) omegaExtra.push(wy);
+                }
+              } else {
+                omegaExtra.push(p.im + d);
+              }
+            });
+          });
+
+          if (isLogY3d && Math.abs(p.im) <= 1e-6 && p.re >= sigmaBounds.sigmaMin && p.re <= sigmaBounds.sigmaMax) {
+            realPolesForEdge.push(p);
+          }
+        });
+
+        // Dense edge refinement near ω_min when real poles exist in Log ω mode
+        if (isLogY3d && realPolesForEdge.length > 0) {
+          const edgeMults = [1.004, 1.012, 1.03, 1.07, 1.15, 1.3, 1.6];
+          edgeMults.forEach((m) => omegaExtra.push(yRange3d.wPhysMin * m));
+        }
+
+        // Adaptive knots around finite zeros so zero valleys/notches stay sharp
+        const zeroSpan = Math.max(0.05, domainSpan * 0.015);
+        zeros.forEach((z) => {
+          [-2 * zeroSpan, -zeroSpan, 0, zeroSpan, 2 * zeroSpan].forEach((d) => {
+            const sx = z.re + d;
+            if (sx >= sigmaBounds.sigmaMin && sx <= 0) xPlotLExtra.push(sigmaBounds.mapX(sx));
+            if (sx >= 0 && sx <= sigmaBounds.sigmaMax) xPlotRExtra.push(sigmaBounds.mapX(sx));
+            if (isLogY3d) {
+              if (z.im > 1e-6 && z.im + d > yRange3d.wPhysMin) omegaExtra.push(z.im + d);
+            } else {
+              omegaExtra.push(z.im + d);
+            }
+          });
+        });
+
+        const xPlotL = buildAdaptiveAxis(sigmaBounds.xPlotMin, 0.0, 58, xPlotLExtra);
+        const xPlotR = buildAdaptiveAxis(0.0, sigmaBounds.xPlotMaxR, 26, xPlotRExtra);
+        const sigmaPhysL = xPlotL.map((u) => sigmaBounds.invX(u));
+        sigmaPhysL[sigmaPhysL.length - 1] = 0;
+        const sigmaPhysR = xPlotR.map((u) => sigmaBounds.invX(u));
+        sigmaPhysR[0] = 0;
+
+        const omegaPhysGrid = isLogY3d
+          ? buildLogSampleAxis(yRange3d.yPlotMin, yRange3d.yPlotMax, 96, omegaExtra)
+          : buildAdaptiveAxis(yRange3d.yPlotMin, yRange3d.yPlotMax, 96, omegaExtra);
+        const yPlotGrid = isLogY3d ? omegaPhysGrid.map((w) => Math.log10(w)) : omegaPhysGrid;
+
+        const gridL = computeGridZAndText(sigmaPhysL, omegaPhysGrid, model, realPolesForEdge);
+
+        const contourCfg = {
+          z: {
+            show: showContours,
+            usecolormap: false,
+            color: theme.contour,
+            width: 1,
+            highlight: true,
+            highlightcolor: '#facc15',
+            project: { z: false }
+          },
+          x: { show: false },
+          y: { show: false }
+        };
+
+        const surfaceLighting = {
+          ambient: 0.62,
+          diffuse: 0.78,
+          specular: 0.28,
+          roughness: 0.52,
+          fresnel: 0.18
+        };
+
+        const zLogTicks = isLogZ3d ? buildLogTicks(zMin, zMax) : null;
+        const colorbarCfg = {
+          title: { text: zTitle, side: 'right', font: { size: 12, color: theme.axis } },
+          thickness: 14,
+          len: 0.68,
+          x: 1.01,
+          tickfont: { size: 11, color: theme.axis },
+          outlinewidth: 0
+        };
+        if (zLogTicks) {
+          colorbarCfg.tickmode = 'array';
+          colorbarCfg.tickvals = zLogTicks.vals;
+          colorbarCfg.ticktext = zLogTicks.text;
+        }
+
+        const traces3d = [];
+
+        // 1. Left Half-Plane (σ <= 0) main surface (solid) — uses hoverinfo:'text' to avoid gl3d %{text} literal bug
+        traces3d.push({
+          type: 'surface',
+          name: 'Nửa mặt phẳng trái (σ ≤ 0)',
+          x: xPlotL,
+          y: yPlotGrid,
+          z: gridL.z,
+          text: gridL.text,
+          hoverinfo: 'text',
+          colorscale,
+          cmin: zMin,
+          cmax: zMax,
+          opacity: 1.0,
+          contours: contourCfg,
+          lighting: surfaceLighting,
+          colorbar: colorbarCfg
+        });
+
+        // High-resolution curve along σ = 0 (jω axis)
+        const N_CURVE = 340;
+        const wCurveExtra = [];
+        if (!isLogY3d) wCurveExtra.push(0);
+        if (res.effWn !== null && res.effWn > 0) {
+          wCurveExtra.push(res.effWn);
+          if (!isLogY3d) wCurveExtra.push(-res.effWn);
+        }
+        if (res.hasPeak && res.wr !== null && res.wr > 0) {
+          wCurveExtra.push(res.wr, res.wr * 0.992, res.wr * 1.008);
+          if (!isLogY3d) wCurveExtra.push(-res.wr, -res.wr * 0.992, -res.wr * 1.008);
+        }
+        zeros.forEach((z) => {
+          if (Math.abs(z.re) < 0.25) {
+            if (isLogY3d) {
+              if (Math.abs(z.im) > 1e-5) wCurveExtra.push(Math.abs(z.im));
+            } else {
+              wCurveExtra.push(z.im);
+            }
+          }
+        });
+
+        // Add Bode corner frequencies into the σ = 0 curve knots
+        if (model.kind === 'bode') {
+          getBodeCharFreqs(model).forEach((wf) => {
+            wCurveExtra.push(wf);
+            if (!isLogY3d) wCurveExtra.push(-wf);
+          });
+        }
+
+        const omegaPhysCurve = isLogY3d
+          ? buildLogSampleAxis(yRange3d.yPlotMin, yRange3d.yPlotMax, N_CURVE, wCurveExtra)
+          : buildAdaptiveAxis(yRange3d.yPlotMin, yRange3d.yPlotMax, N_CURVE, wCurveExtra);
+        const yPlotCurve = isLogY3d ? omegaPhysCurve.map((w) => Math.log10(w)) : omegaPhysCurve;
+        const hJwEval = omegaPhysCurve.map((w) => evalMagAndDb(0, w, model));
+        const hJwLinear = hJwEval.map((e) => e.mag);
+        const hJwDb = hJwEval.map((e) => e.db);
+        const hJwZ = hJwEval.map((e) => transformZ(e.mag, e.db));
+
+        // 2. Red cutting plane at σ = 0 (two non-overlapping vertical strips => ZERO WebGL z-fighting)
+        if (showRedPlane) {
+          const zerosRow = new Array(yPlotCurve.length).fill(0);
+          const baseRow = new Array(yPlotCurve.length).fill(zMin);
+          const topRow = new Array(yPlotCurve.length).fill(zMax);
+          const onesRow = new Array(yPlotCurve.length).fill(1);
+
+          // 2a. Deeper red cross-section directly UNDER |H(jω)|
+          traces3d.push({
+            type: 'surface',
+            name: 'Mặt cắt đỏ dưới |H(jω)|',
+            x: [zerosRow, zerosRow],
+            y: [yPlotCurve, yPlotCurve],
+            z: [baseRow, hJwZ],
+            surfacecolor: [onesRow, onesRow],
+            cmin: 0,
+            cmax: 1,
+            colorscale: [
+              [0, '#dc2626'],
+              [1, '#ef4444']
+            ],
+            opacity: 0.44,
+            showscale: false,
+            lighting: { ambient: 0.92, diffuse: 0.15, specular: 0.05 },
+            hoverinfo: 'skip'
+          });
+
+          // 2b. Subtle translucent red glass ABOVE |H(jω)|
+          traces3d.push({
+            type: 'surface',
+            name: 'Mặt phẳng cắt σ = 0',
+            x: [zerosRow, zerosRow],
+            y: [yPlotCurve, yPlotCurve],
+            z: [hJwZ, topRow],
+            surfacecolor: [onesRow, onesRow],
+            cmin: 0,
+            cmax: 1,
+            colorscale: [
+              [0, '#f87171'],
+              [1, '#fca5a5']
+            ],
+            opacity: 0.13,
+            showscale: false,
+            lighting: { ambient: 0.95, diffuse: 0.1, specular: 0.05 },
+            hoverinfo: 'skip'
+          });
+
+          // 2c. Crisp red wireframe border around the σ = 0 plane
+          traces3d.push({
+            type: 'scatter3d',
+            mode: 'lines',
+            name: 'Khung mặt phẳng σ = 0',
+            x: [0, 0, 0, 0, 0],
+            y: [yRange3d.yPlotMin, yRange3d.yPlotMax, yRange3d.yPlotMax, yRange3d.yPlotMin, yRange3d.yPlotMin],
+            z: [zMin, zMin, zMax, zMax, zMin],
+            line: { color: 'rgba(239, 68, 68, 0.85)', width: 3 },
+            showlegend: false,
+            hoverinfo: 'skip'
+          });
+        }
+
+        // 3. Right Half-Plane (σ >= 0) surface
+        if (sliceMode !== 'lhp') {
+          const gridR = computeGridZAndText(sigmaPhysR, omegaPhysGrid, model, realPolesForEdge);
+          traces3d.push({
+            type: 'surface',
+            name: 'Nửa mặt phẳng phải (σ ≥ 0)',
+            x: xPlotR,
+            y: yPlotGrid,
+            z: gridR.z,
+            text: gridR.text,
+            hoverinfo: 'text',
+            colorscale,
+            cmin: zMin,
+            cmax: zMax,
+            opacity: sliceMode === 'translucent' ? 0.26 : 0.96,
+            showscale: false,
+            contours: sliceMode === 'full' ? contourCfg : { x: { show: false }, y: { show: false }, z: { show: false } },
+            lighting: surfaceLighting
+          });
+        }
+
+        // 4. Bold glowing red 3D curve |H(jω)| on σ = 0
+        traces3d.push({
+          type: 'scatter3d',
+          mode: 'lines',
+          name: 'Đáp ứng tần số |H(jω)|',
+          x: new Array(yPlotCurve.length).fill(0),
+          y: yPlotCurve,
+          z: hJwZ,
+          text: omegaPhysCurve.map((w, idx) => {
+            const m = hJwLinear[idx];
+            const db = hJwDb[idx];
+            const dbStr = m < 1e-6 ? '−∞' : `${db >= 0 ? '+' : ''}${db.toFixed(2)}`;
+            return (
+              `<b>Mặt cắt σ = 0 (s = jω)</b><br>` +
+              `ω = ${formatPhysNum(w)} rad/s<br>` +
+              `|H(jω)| = ${formatPhysNum(m)} (${dbStr} dB)`
+            );
+          }),
+          hoverinfo: 'text',
+          line: {
+            color: theme.redLine,
+            width: 8
+          },
+          showlegend: false
+        });
+
+        // 4b. Highlight resonant peak(s) right on the red |H(jω)| curve
+        if (res.hasPeak && res.wr !== null) {
+          const peakZ = transformZ(res.mrLinear);
+          const peakDb = 20 * Math.log10(Math.max(res.mrLinear, 1e-6));
+          const peakPhysWs = [];
+          if (isLogY3d || yMode3d === 'pos') {
+            if (res.wr >= yRange3d.wPhysMin && res.wr <= yRange3d.wPhysMax && res.wr > 0) {
+              peakPhysWs.push(res.wr);
+            }
+          } else {
+            if (res.wr > 1e-4) {
+              if (res.wr <= yRange3d.wPhysMax) peakPhysWs.push(res.wr);
+              if (-res.wr >= yRange3d.wPhysMin) peakPhysWs.push(-res.wr);
+            } else if (0 >= yRange3d.wPhysMin && 0 <= yRange3d.wPhysMax) {
+              peakPhysWs.push(0);
+            }
+          }
+
+          if (peakPhysWs.length > 0) {
+            traces3d.push({
+              type: 'scatter3d',
+              mode: 'markers',
+              name: 'Đỉnh cộng hưởng',
+              x: peakPhysWs.map(() => 0),
+              y: peakPhysWs.map((w) => (isLogY3d ? Math.log10(w) : w)),
+              z: peakPhysWs.map(() => peakZ),
+              text: peakPhysWs.map(
+                (w) =>
+                  `<b>Đỉnh cộng hưởng</b><br>ω<sub>r</sub> = ${formatPhysNum(w)} rad/s<br>` +
+                  `M<sub>r</sub> = ${formatPhysNum(res.mrLinear)} (${peakDb >= 0 ? '+' : ''}${fmt(peakDb, 2)} dB)`
+              ),
+              hoverinfo: 'text',
+              marker: {
+                size: 6.5,
+                color: '#ffffff',
+                line: { color: theme.redLine, width: 3 },
+                symbol: 'circle'
+              },
+              showlegend: false
+            });
+          }
+        }
+
+        const xFloorMax = sliceMode === 'lhp' ? 0 : sigmaBounds.xPlotMaxR;
+
+        // 5. Floor reference line: ω = 0 (linear) or ω = ωn (log)
+        if (!isLogY3d) {
+          traces3d.push({
+            type: 'scatter3d',
+            mode: 'lines',
+            x: [sigmaBounds.xPlotMin, xFloorMax],
+            y: [0, 0],
+            z: [zMin, zMin],
+            line: { color: theme.zeroLine, width: 2, dash: 'dot' },
+            hoverinfo: 'skip',
+            showlegend: false
+          });
+        } else if (res.effWn !== null && res.effWn >= yRange3d.wPhysMin && res.effWn <= yRange3d.wPhysMax) {
+          const yWn = Math.log10(res.effWn);
+          traces3d.push({
+            type: 'scatter3d',
+            mode: 'lines',
+            x: [sigmaBounds.xPlotMin, xFloorMax],
+            y: [yWn, yWn],
+            z: [zMin, zMin],
+            line: { color: theme.zeroLine, width: 2, dash: 'dot' },
+            hoverinfo: 'skip',
+            showlegend: false
+          });
+        }
+
+        // 6. Poles (×), vertical dashed axes, real-pole cylinders (in Log ω), top crowns & Zeros (○)
+        if (showPoles) {
+          const xPlotSpan = Math.max(1e-4, sigmaBounds.xPlotMaxAxis - sigmaBounds.xPlotMin);
+          const yPlotSpan = Math.max(1e-4, yRange3d.yPlotMax - yRange3d.yPlotMin);
+
+          function mapCriticalTo3d(pts) {
+            const out = [];
+            pts.forEach((pt) => {
+              if (pt.re < sigmaBounds.sigmaMin - 1e-4 || pt.re > sigmaBounds.sigmaMaxPlot + 1e-4) return;
+              const xPlot = sigmaBounds.mapX(pt.re);
+              if (isLogY3d) {
+                if (pt.im < -1e-6) return; // conjugate mirror in ω < 0
+                if (Math.abs(pt.im) <= 1e-6) {
+                  out.push({ re: pt.re, im: 0, xPlot, yPlot: yRange3d.yPlotMin, isEdge: true });
+                } else {
+                  const ly = Math.log10(pt.im);
+                  if (ly >= yRange3d.yPlotMin - 0.01 && ly <= yRange3d.yPlotMax + 0.01) {
+                    out.push({ re: pt.re, im: pt.im, xPlot, yPlot: ly, isEdge: false });
+                  }
+                }
+              } else {
+                if (pt.im >= yRange3d.yPlotMin - 0.01 && pt.im <= yRange3d.yPlotMax + 0.01) {
+                  out.push({ re: pt.re, im: pt.im, xPlot, yPlot: pt.im, isEdge: false });
+                }
+              }
+            });
+            return out;
+          }
+
+          const visPoles = mapCriticalTo3d(poles);
+          const visZeros = mapCriticalTo3d(zeros);
+
+          if (visPoles.length > 0) {
+            const dropX = [];
+            const dropY = [];
+            const dropZ = [];
+            const rCylX = xPlotSpan * 0.014;
+            const rCylY = yPlotSpan * 0.013;
+
+            visPoles.forEach((p) => {
+              const axisY = p.isEdge ? yRange3d.yPlotMin + rCylY : p.yPlot;
+              dropX.push(p.xPlot, p.xPlot, null);
+              dropY.push(axisY, axisY, null);
+              dropZ.push(zMin, zMax, null);
+
+              // In Log ω mode, add a 3D cylindrical pole column right at the ω_min boundary for real poles (ω_p = 0)
+              if (p.isEdge) {
+                traces3d.push(buildCylinderTrace(p.xPlot, axisY, rCylX, rCylY, zMin, zMax, theme.poleColor));
+              }
+            });
+
+            // Vertical dashed axis line from base × up to zMax
+            traces3d.push({
+              type: 'scatter3d',
+              mode: 'lines',
+              x: dropX,
+              y: dropY,
+              z: dropZ,
+              line: { color: theme.poleColor, width: 4, dash: 'dash' },
+              hoverinfo: 'skip',
+              showlegend: false
+            });
+
+            const poleTexts = visPoles.map((p) =>
+              p.isEdge
+                ? `<b>Điểm cực thực (ω<sub>p</sub> = 0)</b><br>σ<sub>p</sub> = ${formatPhysNum(p.re)} Np/s<br>(cột cực áp sát mép ω<sub>min</sub>)`
+                : `<b>Điểm cực (Pole)</b><br>σ<sub>p</sub> = ${formatPhysNum(p.re)} Np/s<br>jω<sub>p</sub> = ${formatPhysNum(p.im)} rad/s`
+            );
+
+            // Base × markers on the s-plane floor
+            traces3d.push({
+              type: 'scatter3d',
+              mode: 'markers',
+              name: 'Điểm cực (đáy)',
+              x: visPoles.map((p) => p.xPlot),
+              y: visPoles.map((p) => (p.isEdge ? yRange3d.yPlotMin + rCylY : p.yPlot)),
+              z: visPoles.map(() => zMin + (zMax - zMin) * 0.012),
+              text: poleTexts,
+              hoverinfo: 'text',
+              marker: {
+                symbol: 'x',
+                size: 8,
+                color: theme.poleColor,
+                line: { width: 2.5, color: theme.poleColor }
+              },
+              showlegend: false
+            });
+
+            // Top crown markers right at zMax to clearly cap each pole column
+            traces3d.push({
+              type: 'scatter3d',
+              mode: 'markers',
+              name: 'Đỉnh cột cực',
+              x: visPoles.map((p) => p.xPlot),
+              y: visPoles.map((p) => (p.isEdge ? yRange3d.yPlotMin + rCylY : p.yPlot)),
+              z: visPoles.map(() => zMax),
+              text: poleTexts,
+              hoverinfo: 'text',
+              marker: {
+                symbol: 'diamond',
+                size: 5,
+                color: theme.poleColor,
+                line: { width: 1.5, color: '#ffffff' }
+              },
+              showlegend: false
+            });
+          }
+
+          if (visZeros.length > 0) {
+            traces3d.push({
+              type: 'scatter3d',
+              mode: 'markers',
+              name: 'Điểm không (Zero)',
+              x: visZeros.map((z) => z.xPlot),
+              y: visZeros.map((z) => z.yPlot),
+              z: visZeros.map(() => zMin + (zMax - zMin) * 0.015),
+              text: visZeros.map((z) =>
+                z.isEdge
+                  ? `<b>Điểm không thực (ω = 0)</b><br>σ = ${formatPhysNum(z.re)} Np/s<br>(hiển thị tại biên ω → 0)`
+                  : `<b>Điểm không (Zero)</b><br>σ = ${formatPhysNum(z.re)} Np/s<br>jω = ${formatPhysNum(z.im)} rad/s`
+              ),
+              hoverinfo: 'text',
+              marker: {
+                symbol: 'circle-open',
+                size: 8,
+                color: theme.zeroColor,
+                line: { width: 3, color: theme.zeroColor }
+              },
+              showlegend: false
+            });
+          }
+        }
+
+        const xAspect = sliceMode === 'lhp' ? 0.85 : 1.05;
+        const yAspect = isLogY3d ? 1.55 : yMode3d === 'pos' ? 1.25 : 1.6;
+
+        const xAxisCfg = {
+          title: {
+            text: sigmaBounds.isSymlog ? 'Phần thực σ (Np/s · Symlog)' : 'Phần thực σ (Np/s)',
+            font: { size: 12, color: theme.axis }
+          },
+          range: [sigmaBounds.xPlotMin, sigmaBounds.xPlotMaxAxis],
+          gridcolor: theme.grid,
+          zerolinecolor: theme.redLine,
+          zerolinewidth: 3,
+          tickfont: { size: 11, color: theme.axis },
+          showbackground: false
+        };
+        if (sigmaBounds.isSymlog) {
+          const xTicks = buildSymlogTicks(sigmaBounds.sigmaMin, sigmaBounds.sigmaMaxPlot, sigmaBounds.symlogC);
+          xAxisCfg.tickmode = 'array';
+          xAxisCfg.tickvals = xTicks.vals;
+          xAxisCfg.ticktext = xTicks.text;
+        }
+
+        const yAxisCfg = {
+          title: {
+            text: isLogY3d ? 'Phần ảo ω (rad/s · Log)' : 'Phần ảo ω (rad/s)',
+            font: { size: 12, color: theme.axis }
+          },
+          range: [yRange3d.yPlotMin, yRange3d.yPlotMax],
+          gridcolor: theme.grid,
+          zerolinecolor: theme.zeroLine,
+          tickfont: { size: 11, color: theme.axis },
+          showbackground: false
+        };
+        if (isLogY3d) {
+          const yTicks = buildLogTicks(yRange3d.yPlotMin, yRange3d.yPlotMax);
+          yAxisCfg.tickmode = 'array';
+          yAxisCfg.tickvals = yTicks.vals;
+          yAxisCfg.ticktext = yTicks.text;
+          yAxisCfg.zeroline = false;
+        }
+
+        const zAxisCfg = {
+          title: { text: zTitle, font: { size: 12, color: theme.axis } },
+          range: [zMin, zMax],
+          gridcolor: theme.grid,
+          zerolinecolor: theme.zeroLine,
+          tickfont: { size: 11, color: theme.axis },
+          showbackground: false
+        };
+        if (zLogTicks) {
+          zAxisCfg.tickmode = 'array';
+          zAxisCfg.tickvals = zLogTicks.vals;
+          zAxisCfg.ticktext = zLogTicks.text;
+        }
+
+        const layout3d = {
+          paper_bgcolor: theme.bg,
+          plot_bgcolor: theme.bg,
+          font: { family: theme.fontFamily, color: theme.axis },
+          margin: { l: 8, r: 8, t: 6, b: 8 },
+          uirevision: 'keep-3d',
+          showlegend: false,
+          scene: {
+            bgcolor: theme.sceneBg,
+            uirevision: 'cam-' + state.cameraRevision,
+            camera: state.camera,
+            aspectmode: 'manual',
+            aspectratio: {
+              x: xAspect,
+              y: yAspect,
+              z: 0.94
+            },
+            xaxis: xAxisCfg,
+            yaxis: yAxisCfg,
+            zaxis: zAxisCfg
+          }
+        };
+
+        const config3d = {
+          responsive: true,
+          displaylogo: false,
+          modeBarButtonsToRemove: ['lasso2d', 'select2d', 'resetCameraLastSave3d']
+        };
+
+        Plotly.react(el.plot3d, traces3d, layout3d, config3d);
+
+        // Render synchronized 2D companion charts
+        renderFreq2D(model, res, theme);
+        renderPoleZero2D(model, res, theme);
+      }
+
+      // Dedicated helpers for 2D Cross-Section plot (supports Linear/Log X, Linear/Log/dB Y & dynamic zoom resampling)
+      let isUpdatingFreqPlot = false;
+      let freqRelayoutBound = false;
+      let freqResampleRaf = null;
+
+      function getDefaultFreqRanges(model, res) {
+        const isLogX = state.freqXScale === 'log';
+        const bodeFreqs = getBodeCharFreqs(model);
+        let xRange;
+        if (isLogX) {
+          if (model.kind === 'bode') {
+            const minF = bodeFreqs.length ? Math.min(...bodeFreqs) : 1000;
+            const maxF = bodeFreqs.length ? Math.max(...bodeFreqs) : 1000;
+            const hiTarget = res.unityFreq && res.unityFreq > maxF ? Math.max(maxF, res.unityFreq) : maxF;
+            const logMin = Math.floor(Math.log10(minF) - 1.0);
+            const logMax = Math.max(logMin + 3, Math.ceil(Math.log10(hiTarget) + 1.5));
+            xRange = [logMin, logMax];
+          } else {
+            const refW = res.effWn && res.effWn > 0 ? res.effWn : 2.5;
+            if (refW >= 0.25 && refW <= 20) {
+              xRange = [-1, 2];
+            } else {
+              const centerLog = Math.log10(refW);
+              const logMin = Math.floor(centerLog - 1.4);
+              const logMax = Math.max(logMin + 3, Math.ceil(centerLog + 1.6));
+              xRange = [logMin, logMax];
+            }
+          }
+        } else {
+          if (model.kind === 'bode') {
+            const maxF = bodeFreqs.length ? Math.max(...bodeFreqs) : 1000;
+            const span = Math.max(2.0, maxF * 2.5);
+            xRange = state.freqMode === 'pos' ? [0, span] : [-span, span];
+          } else {
+            xRange = state.freqMode === 'pos' ? [0, OMEGA_MAX] : [OMEGA_MIN, OMEGA_MAX];
+          }
+        }
+
+        let yRange;
+        if (state.freqYScale === 'db') {
+          const refDb = 20 * Math.log10(Math.max(res.mrLinear, Math.abs(model.K), 1e-6));
+          const yTop = Math.max(state.zMaxDb, Math.ceil((refDb + 8) / 5) * 5);
+          const yBot = refDb > 20 ? Math.min(-10, Math.floor((refDb - 65) / 10) * 10) : Math.min(DB_MIN, Math.floor((refDb - 40) / 10) * 10);
+          yRange = [yBot, yTop];
+        } else if (state.freqYScale === 'log') {
+          const refMag = Math.max(res.mrLinear, Math.abs(model.K), 1);
+          const logTop = Math.ceil(Math.log10(refMag * 1.5));
+          yRange = [logTop - 3, logTop];
+        } else {
+          const linMax = Math.max(state.zMaxLinear, Math.abs(model.K) * 1.15);
+          yRange = [0, linMax * 1.05];
+        }
+
+        return { xRange, yRange };
+      }
+
+      function mapFreqYValue(magLinear, dbOpt) {
+        if (state.freqYScale === 'db') {
+          const db = Number.isFinite(dbOpt) ? dbOpt : 20 * Math.log10(Math.max(magLinear, 1e-8));
+          return Math.max(-160, db);
+        }
+        if (state.freqYScale === 'log') {
+          return Math.max(1e-8, Math.min(1e12, magLinear));
+        }
+        return Math.min(1e12, magLinear);
+      }
+
+      function buildLogSampleAxis(logMin, logMax, count, extraDataKnots) {
+        const clampedMin = Math.max(-6, Math.min(11, logMin));
+        const clampedMax = Math.max(clampedMin + 0.01, Math.min(12, logMax));
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          const exp = clampedMin + ((clampedMax - clampedMin) * i) / (count - 1);
+          pts.push(Math.pow(10, exp));
+        }
+        const loVal = Math.pow(10, clampedMin);
+        const hiVal = Math.pow(10, clampedMax);
+        for (let i = 0; i < extraDataKnots.length; i++) {
+          const v = extraDataKnots[i];
+          if (v > loVal && v < hiVal) {
+            pts.push(v);
+          }
+        }
+        pts.sort((a, b) => a - b);
+        const dedup = [pts[0]];
+        for (let i = 1; i < pts.length; i++) {
+          const prev = dedup[dedup.length - 1];
+          if (pts[i] - prev > Math.max(1e-10, prev * 1e-5)) {
+            dedup.push(pts[i]);
+          }
+        }
+        return dedup;
+      }
+
+      function renderFreq2D(model, res, theme) {
+        const { poles, zeros } = model;
+        const isLogX = state.freqXScale === 'log';
+        const isLogY = state.freqYScale === 'log';
+        const isDbY = state.freqYScale === 'db';
+        const defaults = getDefaultFreqRanges(model, res);
+
+        const activeXRange =
+          state.freqZoom && Array.isArray(state.freqZoom.x) ? state.freqZoom.x : defaults.xRange;
+        const activeYRange =
+          state.freqZoom && Array.isArray(state.freqZoom.y) ? state.freqZoom.y : defaults.yRange;
+
+        const visX0 = Math.min(activeXRange[0], activeXRange[1]);
+        const visX1 = Math.max(activeXRange[0], activeXRange[1]);
+        const visY0 = Math.min(activeYRange[0], activeYRange[1]);
+        const visY1 = Math.max(activeYRange[0], activeYRange[1]);
+
+        // Important frequency knots (resonant peak, natural frequency, Bode corners, near-axis zeros)
+        const knots = [];
+        if (res.effWn !== null && res.effWn > 0) {
+          knots.push(res.effWn);
+          if (!isLogX) knots.push(-res.effWn);
+        }
+        if (res.hasPeak && res.wr !== null && res.wr > 0) {
+          knots.push(res.wr, res.wr * 0.992, res.wr * 1.008);
+          if (!isLogX) knots.push(-res.wr, -res.wr * 0.992, -res.wr * 1.008);
+        }
+        if (model.kind === 'bode') {
+          getBodeCharFreqs(model).forEach((wf) => {
+            knots.push(wf);
+            if (!isLogX) knots.push(-wf);
+          });
+        }
+        zeros.forEach((z) => {
+          if (Math.abs(z.re) < 0.35 && Math.abs(z.im) > 1e-5) {
+            const w0 = Math.abs(z.im);
+            knots.push(w0, w0 * 0.995, w0 * 1.005);
+            if (!isLogX) knots.push(-w0);
+          }
+        });
+        if (!isLogX) knots.push(0);
+
+        // Dynamically sample curve across visible (zoomed) window + gentle padding for smooth panning
+        let xVals;
+        if (isLogX) {
+          const pad = Math.min(0.4, (visX1 - visX0) * 0.18);
+          xVals = buildLogSampleAxis(visX0 - pad, visX1 + pad, 420, knots);
+        } else {
+          const span = Math.max(1e-3, visX1 - visX0);
+          const pad = span * 0.18;
+          const linLim = Math.max(500, Math.max(Math.abs(visX0), Math.abs(visX1)) * 10);
+          let sMin = Math.max(-linLim, visX0 - pad);
+          const sMax = Math.min(linLim, visX1 + pad);
+          if (state.freqMode === 'pos') sMin = Math.max(0, sMin);
+          xVals = buildAdaptiveAxis(sMin, Math.max(sMin + 1e-3, sMax), 420, knots);
+        }
+
+        const evals = xVals.map((w) => evalMagAndDb(0, w, model));
+        const magLinear = evals.map((e) => e.mag);
+        const magDb = evals.map((e) => e.db);
+        const yVals = evals.map((e) => mapFreqYValue(e.mag, e.db));
+        const customData = evals.map((e) => [e.mag, e.db]);
+
+        // Safe fill baseline below the current viewport (strictly > 0 when Y is log)
+        let fillBase;
+        if (isLogY) {
+          fillBase = Math.pow(10, Math.min(visY0, defaults.yRange[0]) - 1);
+        } else if (isDbY) {
+          fillBase = Math.min(visY0, defaults.yRange[0]) - 20;
+        } else {
+          fillBase = 0;
+        }
+
+        const traces = [
+          {
+            type: 'scatter',
+            mode: 'lines',
+            x: xVals,
+            y: xVals.map(() => fillBase),
+            line: { width: 0, color: 'transparent' },
+            hoverinfo: 'skip',
+            showlegend: false
+          },
+          {
+            type: 'scatter',
+            mode: 'lines',
+            x: xVals,
+            y: yVals,
+            customdata: customData,
+            fill: 'tonexty',
+            fillcolor: theme.redFill2d,
+            line: { color: theme.redLine, width: 2.8 },
+            hovertemplate:
+              'ω = %{x:.4g} rad/s<br>|H(jω)| = %{customdata[0]:.4g} (%{customdata[1]:.2f} dB)<extra></extra>',
+            showlegend: false
+          }
+        ];
+
+        // Resonant peak marker on 2D plot
+        if (res.hasPeak && res.wr !== null) {
+          const peakXs = [];
+          if (isLogX || state.freqMode === 'pos') {
+            if (res.wr > 0) peakXs.push(res.wr);
+          } else if (res.wr > 1e-4) {
+            peakXs.push(-res.wr, res.wr);
+          } else {
+            peakXs.push(0);
+          }
+
+          if (peakXs.length > 0) {
+            const peakDb = 20 * Math.log10(Math.max(res.mrLinear, 1e-8));
+            const peakY = mapFreqYValue(res.mrLinear, peakDb);
+            traces.push({
+              type: 'scatter',
+              mode: 'markers',
+              x: peakXs,
+              y: peakXs.map(() => peakY),
+              marker: {
+                size: 8,
+                color: theme.bg,
+                line: { color: theme.redLine, width: 2.5 }
+              },
+              hovertemplate:
+                `<b>Đỉnh cộng hưởng</b><br>ω<sub>r</sub> = %{x:.4g} rad/s<br>` +
+                `M<sub>r</sub> = ${formatPhysNum(res.mrLinear)} (${fmt(peakDb, 2)} dB)<extra></extra>`,
+              showlegend: false
+            });
+          }
+        }
+
+        const shapes = [];
+        const annotations = [];
+
+        // Corner frequency markers: ωn for 2nd-order modes, or ωp_j / ωz_i for Bode factored mode
+        if (model.kind === 'bode') {
+          model.wp.forEach((wp, idx) => {
+            const aw = Math.abs(wp);
+            const xCoord = isLogX ? Math.log10(aw) : aw;
+            if (xCoord >= visX0 && xCoord <= visX1) {
+              shapes.push({
+                type: 'line',
+                xref: 'x',
+                yref: 'paper',
+                x0: xCoord,
+                x1: xCoord,
+                y0: 0,
+                y1: 1,
+                line: { color: theme.poleColor, width: 1.4, dash: 'dash' }
+              });
+              annotations.push({
+                xref: 'x',
+                yref: 'paper',
+                x: xCoord,
+                y: 0.98 - (idx % 2) * 0.11,
+                xanchor: 'left',
+                yanchor: 'top',
+                xshift: 4,
+                text: model.wp.length === 1 ? `ω<sub>p</sub>=${formatLogLabel(aw)}` : `ω<sub>p${idx + 1}</sub>`,
+                showarrow: false,
+                font: { size: 10.5, color: theme.poleColor }
+              });
+            }
+          });
+          model.wz.forEach((wz, idx) => {
+            const aw = Math.abs(wz);
+            const xCoord = isLogX ? Math.log10(aw) : aw;
+            if (xCoord >= visX0 && xCoord <= visX1) {
+              shapes.push({
+                type: 'line',
+                xref: 'x',
+                yref: 'paper',
+                x0: xCoord,
+                x1: xCoord,
+                y0: 0,
+                y1: 1,
+                line: { color: theme.zeroColor, width: 1.4, dash: 'dot' }
+              });
+              annotations.push({
+                xref: 'x',
+                yref: 'paper',
+                x: xCoord,
+                y: 0.85 - (idx % 2) * 0.11,
+                xanchor: 'left',
+                yanchor: 'top',
+                xshift: 4,
+                text: model.wz.length === 1 ? `ω<sub>z</sub>=${formatLogLabel(aw)}` : `ω<sub>z${idx + 1}</sub>`,
+                showarrow: false,
+                font: { size: 10.5, color: theme.zeroColor }
+              });
+            }
+          });
+        } else if (res.effWn !== null && res.effWn > 0) {
+          const wnXCoord = isLogX ? Math.log10(res.effWn) : res.effWn;
+          if (wnXCoord >= visX0 && wnXCoord <= visX1) {
+            shapes.push({
+              type: 'line',
+              xref: 'x',
+              yref: 'paper',
+              x0: wnXCoord,
+              x1: wnXCoord,
+              y0: 0,
+              y1: 1,
+              line: { color: theme.circleColor, width: 1.5, dash: 'dash' }
+            });
+            annotations.push({
+              xref: 'x',
+              yref: 'paper',
+              x: wnXCoord,
+              y: 0.98,
+              xanchor: 'left',
+              yanchor: 'top',
+              xshift: 4,
+              text: `ω<sub>n</sub>=${fmt(res.effWn, 1)}`,
+              showarrow: false,
+              font: { size: 11, color: theme.axis }
+            });
+          }
+        }
+
+        // Subtle shading for physical positive frequencies ω >= 0 when viewing both sides linearly
+        if (!isLogX && state.freqMode === 'both' && visX1 > 0) {
+          shapes.push({
+            type: 'rect',
+            xref: 'x',
+            yref: 'paper',
+            x0: Math.max(0, visX0),
+            x1: visX1,
+            y0: 0,
+            y1: 1,
+            fillcolor: theme.posShade,
+            line: { width: 0 },
+            layer: 'below'
+          });
+        }
+
+        const xTitle = isLogX ? 'Tần số góc ω (rad/s · Log scale)' : 'Tần số góc ω (rad/s)';
+        const yTitle = isDbY
+          ? '|H(jω)| (dB)'
+          : isLogY
+            ? '|H(jω)| (Log)'
+            : '|H(jω)|';
+
+        const layout = {
+          paper_bgcolor: theme.bg,
+          plot_bgcolor: theme.bg,
+          font: { family: theme.fontFamily, color: theme.axis },
+          margin: { l: 56, r: 16, t: 10, b: 42 },
+          dragmode: 'zoom',
+          uirevision: 'freq-' + state.freqViewRevision,
+          xaxis: {
+            type: isLogX ? 'log' : 'linear',
+            title: { text: xTitle, font: { size: 11.5, color: theme.axis } },
+            range: [visX0, visX1],
+            gridcolor: theme.grid,
+            zerolinecolor: theme.zeroLine,
+            tickfont: { size: 11, color: theme.axis },
+            exponentformat: 'power',
+            minor: {
+              showgrid: true,
+              gridcolor: theme.minorGrid,
+              ticks: 'outside',
+              ticklen: 3,
+              tickcolor: theme.grid
+            }
+          },
+          yaxis: {
+            type: isLogY ? 'log' : 'linear',
+            title: { text: yTitle, font: { size: 11.5, color: theme.axis } },
+            range: [visY0, visY1],
+            gridcolor: theme.grid,
+            zerolinecolor: theme.zeroLine,
+            tickfont: { size: 11, color: theme.axis },
+            exponentformat: 'power',
+            minor: {
+              showgrid: true,
+              gridcolor: theme.minorGrid,
+              ticks: 'outside',
+              ticklen: 3,
+              tickcolor: theme.grid
+            }
+          },
+          shapes,
+          annotations,
+          hovermode: 'closest'
+        };
+
+        const config2d = {
+          responsive: true,
+          scrollZoom: true,
+          displayModeBar: 'hover',
+          displaylogo: false,
+          modeBarButtonsToRemove: [
+            'lasso2d',
+            'select2d',
+            'toImage',
+            'hoverClosestCartesian',
+            'hoverCompareCartesian',
+            'toggleSpikelines'
+          ]
+        };
+
+        isUpdatingFreqPlot = true;
+        const p = Plotly.react(el.plotFreq, traces, layout, config2d);
+        Promise.resolve(p).finally(() => {
+          isUpdatingFreqPlot = false;
+          if (!freqRelayoutBound && typeof el.plotFreq.on === 'function') {
+            freqRelayoutBound = true;
+            el.plotFreq.on('plotly_relayout', handleFreqRelayout);
+          }
+        });
+      }
+
+      function renderFreqOnly() {
+        if (typeof Plotly === 'undefined') return;
+        const model = getActiveModel();
+        const res = computeMetrics(model);
+        renderFreq2D(model, res, getThemeColors());
+      }
+
+      function handleFreqRelayout(ev) {
+        if (isUpdatingFreqPlot || !ev) return;
+
+        // Double-click or Plotly autoscale/reset button resets to clean default range
+        if (ev['xaxis.autorange'] === true || ev['yaxis.autorange'] === true) {
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          renderFreqOnly();
+          return;
+        }
+
+        const fl = el.plotFreq._fullLayout;
+        if (!fl || !fl.xaxis || !fl.yaxis) return;
+
+        let x0 = ev['xaxis.range[0]'];
+        let x1 = ev['xaxis.range[1]'];
+        if (Array.isArray(ev['xaxis.range'])) {
+          x0 = ev['xaxis.range'][0];
+          x1 = ev['xaxis.range'][1];
+        }
+        let y0 = ev['yaxis.range[0]'];
+        let y1 = ev['yaxis.range[1]'];
+        if (Array.isArray(ev['yaxis.range'])) {
+          y0 = ev['yaxis.range'][0];
+          y1 = ev['yaxis.range'][1];
+        }
+
+        const nx0 = x0 !== undefined ? Number(x0) : NaN;
+        const nx1 = x1 !== undefined ? Number(x1) : NaN;
+        const ny0 = y0 !== undefined ? Number(y0) : NaN;
+        const ny1 = y1 !== undefined ? Number(y1) : NaN;
+
+        const hasX = Number.isFinite(nx0) && Number.isFinite(nx1);
+        const hasY = Number.isFinite(ny0) && Number.isFinite(ny1);
+        if (!hasX && !hasY) return;
+
+        const curX = hasX ? [nx0, nx1] : [Number(fl.xaxis.range[0]), Number(fl.xaxis.range[1])];
+        const curY = hasY ? [ny0, ny1] : [Number(fl.yaxis.range[0]), Number(fl.yaxis.range[1])];
+
+        state.freqZoom = { x: curX, y: curY };
+
+        // Resample curve densely inside the zoomed window when X range changed
+        if (hasX) {
+          if (freqResampleRaf !== null) cancelAnimationFrame(freqResampleRaf);
+          freqResampleRaf = requestAnimationFrame(() => {
+            freqResampleRaf = null;
+            renderFreqOnly();
+          });
+        }
+      }
+
+      function syncFreqControlsUI() {
+        document.querySelectorAll('#freqXScaleToggle button').forEach((b) => {
+          const on = b.dataset.xscale === state.freqXScale;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        document.querySelectorAll('#freqYScaleToggle button').forEach((b) => {
+          const on = b.dataset.yscale === state.freqYScale;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        document.querySelectorAll('#freqAxisToggle button').forEach((b) => {
+          const on = b.dataset.freqmode === state.freqMode;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        el.freqSignGroup.classList.toggle('hidden', state.freqXScale === 'log');
+        const isFreqBode = state.freqXScale === 'log' && state.freqYScale === 'db';
+        el.btnFreqBode.classList.toggle('active', isFreqBode);
+        el.btnFreqBode.setAttribute('aria-pressed', String(isFreqBode));
+      }
+
+      function zoomFreqByFactor(factor) {
+        const model = getActiveModel();
+        const res = computeMetrics(model);
+        const defaults = getDefaultFreqRanges(model, res);
+        const fl = el.plotFreq._fullLayout;
+
+        const baseX =
+          state.freqZoom && state.freqZoom.x
+            ? state.freqZoom.x
+            : fl && fl.xaxis && fl.xaxis.range
+              ? fl.xaxis.range
+              : defaults.xRange;
+        const baseY =
+          state.freqZoom && state.freqZoom.y
+            ? state.freqZoom.y
+            : fl && fl.yaxis && fl.yaxis.range
+              ? fl.yaxis.range
+              : defaults.yRange;
+
+        const cx = (baseX[0] + baseX[1]) / 2;
+        const hx = ((baseX[1] - baseX[0]) / 2) * factor;
+        let nx0 = cx - hx;
+        let nx1 = cx + hx;
+
+        if (state.freqXScale === 'log') {
+          nx0 = Math.max(-5.5, nx0);
+          nx1 = Math.min(11.5, nx1);
+          if (nx1 - nx0 < 0.08) return;
+        } else {
+          const maxLinLim = Math.max(500, Math.abs(defaults.xRange[1]) * 40);
+          if (state.freqMode === 'pos') {
+            nx0 = Math.max(0, nx0);
+            nx1 = Math.min(maxLinLim, Math.max(nx0 + 0.05, nx1));
+          } else {
+            nx0 = Math.max(-maxLinLim, nx0);
+            nx1 = Math.min(maxLinLim, nx1);
+          }
+          if (nx1 - nx0 < 0.05) return;
+        }
+
+        const cy = (baseY[0] + baseY[1]) / 2;
+        const hy = ((baseY[1] - baseY[0]) / 2) * factor;
+        let ny0 = cy - hy;
+        let ny1 = cy + hy;
+        if (state.freqYScale === 'linear') {
+          ny0 = Math.max(0, ny0);
+          ny1 = Math.max(ny0 + 0.05, ny1);
+        } else if (state.freqYScale === 'log') {
+          ny0 = Math.max(-8, ny0);
+          ny1 = Math.min(10, ny1);
+        }
+
+        state.freqZoom = { x: [nx0, nx1], y: [ny0, ny1] };
+        state.freqViewRevision += 1;
+        renderFreqOnly();
+      }
+
+      function renderPoleZero2D(model, res, theme) {
+        const { poles, zeros } = model;
+        const traces = [];
+
+        if (el.pzSubtitle) {
+          el.pzSubtitle.innerHTML =
+            model.kind === 'bode' ? 'p = −ω<sub>p</sub>, z = −ω<sub>z</sub>' : '|p| = ω<sub>n</sub> (khi ζ ≤ 1)';
+        }
+
+        // Auto-scale 2D Pole-Zero map cleanly around all poles & zeros
+        const allPts = poles.concat(zeros);
+        const maxReNeg = Math.min(0, ...allPts.map((p) => p.re));
+        const maxRePos = Math.max(0, ...allPts.map((p) => p.re));
+        const maxImAbs = Math.max(
+          ...allPts.map((p) => Math.abs(p.im)),
+          res.effWn && res.effWn > 0 ? res.effWn : 0,
+          1.5
+        );
+        const maxExtent = Math.max(Math.abs(maxReNeg), Math.abs(maxRePos), maxImAbs, 2.0);
+        const pzXMin = Math.min(-0.35 * maxExtent, 1.35 * maxReNeg);
+        const pzXMax = Math.max(0.32 * maxExtent, 1.35 * maxRePos);
+        const pzYHalf = Math.max(1.25 * maxImAbs, 0.45 * (pzXMax - pzXMin));
+
+        // Semicircle of radius ωn in LHP (standard 2nd-order modes only)
+        if (model.kind !== 'bode' && res.effWn !== null && res.effWn > 0) {
+          const arcX = [];
+          const arcY = [];
+          for (let i = 0; i <= 60; i++) {
+            const theta = Math.PI / 2 + (Math.PI * i) / 60;
+            arcX.push(res.effWn * Math.cos(theta));
+            arcY.push(res.effWn * Math.sin(theta));
+          }
+          traces.push({
+            type: 'scatter',
+            mode: 'lines',
+            x: arcX,
+            y: arcY,
+            line: { color: theme.circleColor, width: 1.4, dash: 'dot' },
+            hoverinfo: 'skip',
+            showlegend: false
+          });
+        }
+
+        // Radial vectors from origin to complex poles
+        if (poles.length === 2 && Math.abs(poles[0].im) > 1e-5) {
+          traces.push({
+            type: 'scatter',
+            mode: 'lines',
+            x: [0, poles[0].re, null, 0, poles[1].re],
+            y: [0, poles[0].im, null, 0, poles[1].im],
+            line: { color: theme.circleColor, width: 1.2, dash: 'dash' },
+            hoverinfo: 'skip',
+            showlegend: false
+          });
+        }
+
+        // Highlighted red imaginary axis (σ = 0 cutting plane edge)
+        traces.push({
+          type: 'scatter',
+          mode: 'lines',
+          x: [0, 0],
+          y: [-pzYHalf * 1.5, pzYHalf * 1.5],
+          line: { color: theme.redLine, width: 3 },
+          hovertemplate: 'Trục ảo jω (Mặt cắt σ = 0)<extra></extra>',
+          showlegend: false
+        });
+
+        // Poles
+        if (poles.length > 0) {
+          traces.push({
+            type: 'scatter',
+            mode: 'markers',
+            x: poles.map((p) => p.re),
+            y: poles.map((p) => p.im),
+            marker: {
+              symbol: 'x-thin',
+              size: 12,
+              color: theme.poleColor,
+              line: { color: theme.poleColor, width: 2.8 }
+            },
+            hovertemplate: '<b>Cực (Pole)</b><br>σ = %{x:.4g}<br>jω = %{y:.4g}<extra></extra>',
+            showlegend: false
+          });
+        }
+
+        // Zeros
+        if (zeros.length > 0) {
+          traces.push({
+            type: 'scatter',
+            mode: 'markers',
+            x: zeros.map((z) => z.re),
+            y: zeros.map((z) => z.im),
+            marker: {
+              symbol: 'circle-open',
+              size: 11,
+              color: theme.zeroColor,
+              line: { color: theme.zeroColor, width: 2.6 }
+            },
+            hovertemplate: '<b>Không (Zero)</b><br>σ = %{x:.4g}<br>jω = %{y:.4g}<extra></extra>',
+            showlegend: false
+          });
+        }
+
+        const pzAnnotations = [
+          {
+            xref: 'x',
+            yref: 'paper',
+            x: 0,
+            y: 0.96,
+            xshift: 5,
+            xanchor: 'left',
+            text: 'σ = 0',
+            showarrow: false,
+            font: { size: 11, color: theme.redLine, family: theme.monoFamily }
+          },
+          {
+            xref: 'paper',
+            yref: 'paper',
+            x: 0.02,
+            y: 0.96,
+            xanchor: 'left',
+            text: 'Miền ổn định (σ < 0)',
+            showarrow: false,
+            font: { size: 10.5, color: theme.axis }
+          }
+        ];
+
+        const layout = {
+          paper_bgcolor: theme.bg,
+          plot_bgcolor: theme.bg,
+          font: { family: theme.fontFamily, color: theme.axis },
+          margin: { l: 50, r: 16, t: 10, b: 40 },
+          xaxis: {
+            title: { text: 'Phần thực σ', font: { size: 11.5, color: theme.axis } },
+            range: [pzXMin, pzXMax],
+            gridcolor: theme.grid,
+            zeroline: false,
+            tickfont: { size: 11, color: theme.axis }
+          },
+          yaxis: {
+            title: { text: 'Phần ảo jω', font: { size: 11.5, color: theme.axis } },
+            range: [-pzYHalf, pzYHalf],
+            scaleanchor: 'x',
+            scaleratio: 1,
+            gridcolor: theme.grid,
+            zerolinecolor: theme.zeroLine,
+            tickfont: { size: 11, color: theme.axis }
+          },
+          shapes: [
+            {
+              type: 'rect',
+              xref: 'x',
+              yref: 'paper',
+              x0: pzXMin - Math.abs(pzXMin),
+              x1: 0,
+              y0: 0,
+              y1: 1,
+              fillcolor: theme.lhpFill,
+              line: { width: 0 },
+              layer: 'below'
+            }
+          ],
+          annotations: pzAnnotations,
+          hovermode: 'closest'
+        };
+
+        Plotly.react(el.plotPZ, traces, layout, { responsive: true, displayModeBar: false });
+      }
+
+      // Throttled render scheduler for smooth 60fps dragging
+      let rafId = null;
+      function scheduleRender() {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          renderAll();
+        });
+      }
+
+      function formatGainInput(k) {
+        const ak = Math.abs(k);
+        if (ak === 0) return '0';
+        if (ak >= 1e5 || ak < 0.01) return k.toExponential(2).replace(/\.00e/, 'e');
+        if (ak >= 100) return String(Math.round(k * 10) / 10);
+        if (ak >= 10) return trimNum(k);
+        return trimNum(k);
+      }
+
+      function formatFreqInput(w) {
+        const aw = Math.abs(w);
+        if (aw === 0) return '0';
+        const exp = Math.floor(Math.log10(aw));
+        if (aw >= 1e5) {
+          const mant = aw / Math.pow(10, exp);
+          const mClean = Math.round(mant * 1000) / 1000;
+          const sign = w < 0 ? '-' : '';
+          return `${sign}${mClean}e${exp}`;
+        }
+        return String(Math.round(w * 1000) / 1000);
+      }
+
+      function setGainK(val, syncInput = true) {
+        const num = parseSciNumber(val);
+        if (!Number.isFinite(num)) return;
+        const clamped = Math.max(-1e12, Math.min(1e12, num));
+        state.gainK = clamped;
+        if (syncInput) {
+          el.gainInput.value = formatGainInput(clamped);
+        }
+        const absK = Math.abs(clamped);
+        const sliderLog = absK > 1e-6 ? Math.max(-1, Math.min(3, Math.log10(absK))) : -1;
+        el.gainSlider.value = sliderLog.toFixed(2);
+        syncSliderTrack(el.gainSlider);
+
+        // Automatically adapt zMax headroom for large K (e.g. K = 100, 1000, 1e4)
+        if (absK > 1e-6) {
+          if (state.scale === 'linear') {
+            if (absK >= state.zMaxLinear * 0.85 || (absK <= 5 && state.zMaxLinear > 50)) {
+              state.zMaxLinear = absK <= 2.5 ? 5.0 : Math.ceil(absK * 2.5);
+            }
+          } else if (state.scale === 'log') {
+            const kLog = Math.log10(absK);
+            if (kLog >= state.zMaxLog - 0.25 || kLog < state.zMaxLog - 2.6) {
+              state.zMaxLog = Math.max(-0.5, Math.min(8.0, Math.ceil((kLog + 0.75) * 4) / 4));
+            }
+          } else if (state.scale === 'db') {
+            const kDb = 20 * Math.log10(absK);
+            if (kDb >= state.zMaxDb - 6 || kDb < state.zMaxDb - 50) {
+              state.zMaxDb = Math.max(10, Math.min(160, Math.ceil((kDb + 20) / 5) * 5));
+            }
+          }
+          syncZMaxControl();
+        }
+
+        // Clear stale 2D Y zoom if K jumped significantly so curve stays in view
+        if (state.freqZoom) {
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+        }
+        scheduleRender();
+      }
+
+      function setZeta(val) {
+        const clamped = Math.max(0.02, Math.min(2.0, Number(val)));
+        if (!Number.isFinite(clamped)) return;
+        state.zeta = clamped;
+        const formatted = Math.abs(clamped - Math.SQRT1_2) < 0.0015 ? '0.707' : clamped.toFixed(2);
+        el.zetaSlider.value = clamped.toFixed(3);
+        el.zetaInput.value = formatted;
+        syncSliderTrack(el.zetaSlider);
+        scheduleRender();
+      }
+
+      function setWn(val) {
+        const clamped = Math.max(0.5, Math.min(5.5, Number(val)));
+        if (!Number.isFinite(clamped)) return;
+        state.wn = clamped;
+        el.wnSlider.value = clamped.toFixed(2);
+        el.wnInput.value = clamped.toFixed(2);
+        syncSliderTrack(el.wnSlider);
+        scheduleRender();
+      }
+
+      // Render dynamic Bode pole & zero input lists
+      function renderBodeLists(focusTarget = null) {
+        function buildList(container, arr, kind) {
+          container.innerHTML = '';
+          if (arr.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'pz-empty';
+            empty.textContent =
+              kind === 'pole' ? 'Chưa có cực (mẫu số = 1)' : 'Chưa có điểm không (tử số = 1)';
+            container.appendChild(empty);
+            return;
+          }
+
+          arr.forEach((val, idx) => {
+            const row = document.createElement('div');
+            row.className = 'pz-row';
+
+            const tag = document.createElement('span');
+            tag.className = kind === 'zero' ? 'pz-tag zero' : 'pz-tag';
+            tag.innerHTML = kind === 'pole' ? `ω<sub>p${idx + 1}</sub>` : `ω<sub>z${idx + 1}</sub>`;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'pz-input';
+            input.inputMode = 'decimal';
+            input.spellcheck = false;
+            input.autocomplete = 'off';
+            input.placeholder = 'vd: 60000, 1e5';
+            input.setAttribute(
+              'aria-label',
+              kind === 'pole' ? `Tần số cực ωp${idx + 1} (rad/s)` : `Tần số điểm không ωz${idx + 1} (rad/s)`
+            );
+            input.value = formatFreqInput(val);
+
+            input.addEventListener('input', (e) => {
+              const raw = e.target.value.trim();
+              if (raw === '' || raw === '-' || raw === '.' || raw === '-.' || /[eE][+-]?$/.test(raw)) {
+                input.classList.remove('invalid');
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+                syncBodeErrorState();
+                return;
+              }
+              const parsed = parseSciNumber(raw);
+              if (!Number.isFinite(parsed) || Math.abs(parsed) < 1e-12) {
+                input.classList.add('invalid');
+                input.setAttribute('aria-invalid', 'true');
+                input.setAttribute('aria-describedby', 'bodeErrorText');
+                syncBodeErrorState();
+                return;
+              }
+              input.classList.remove('invalid');
+              input.removeAttribute('aria-invalid');
+              input.removeAttribute('aria-describedby');
+              syncBodeErrorState();
+              arr[idx] = parsed;
+              state.omegaRange3dLog = null;
+              state.omegaSpan3dLinearCustom = null;
+              state.freqZoom = null;
+              state.freqViewRevision += 1;
+              scheduleRender();
+            });
+
+            input.addEventListener('change', (e) => {
+              const parsed = parseSciNumber(e.target.value);
+              if (!Number.isFinite(parsed) || Math.abs(parsed) < 1e-12) {
+                input.value = formatFreqInput(arr[idx]);
+                input.classList.remove('invalid');
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+                syncBodeErrorState();
+                return;
+              }
+              arr[idx] = parsed;
+              input.value = formatFreqInput(parsed);
+              input.classList.remove('invalid');
+              input.removeAttribute('aria-invalid');
+              input.removeAttribute('aria-describedby');
+              syncBodeErrorState();
+              state.omegaRange3dLog = null;
+              state.omegaSpan3dLinearCustom = null;
+              state.freqZoom = null;
+              state.freqViewRevision += 1;
+              scheduleRender();
+            });
+
+            const unit = document.createElement('span');
+            unit.className = 'unit';
+            unit.textContent = 'rad/s';
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'pz-del';
+            const delLabel = kind === 'pole' ? `Xóa cực ωp${idx + 1}` : `Xóa điểm không ωz${idx + 1}`;
+            del.title = delLabel;
+            del.setAttribute('aria-label', delLabel);
+            del.innerHTML = ICON_X;
+            del.addEventListener('click', () => {
+              arr.splice(idx, 1);
+              state.omegaRange3dLog = null;
+              state.omegaSpan3dLinearCustom = null;
+              state.freqZoom = null;
+              state.freqViewRevision += 1;
+              renderBodeLists();
+              scheduleRender();
+            });
+
+            row.appendChild(tag);
+            row.appendChild(input);
+            row.appendChild(unit);
+            row.appendChild(del);
+            container.appendChild(row);
+
+            if (focusTarget && focusTarget.kind === kind && focusTarget.index === idx) {
+              requestAnimationFrame(() => {
+                input.focus();
+                input.select();
+              });
+            }
+          });
+        }
+
+        buildList(el.bodePolesList, state.bode.poles, 'pole');
+        buildList(el.bodeZerosList, state.bode.zeros, 'zero');
+        syncBodeErrorState();
+      }
+
+      function suggestNextFreq(existingArr, fallback) {
+        const valid = existingArr.map(Math.abs).filter((v) => Number.isFinite(v) && v > 0);
+        if (!valid.length) return fallback;
+        const maxV = Math.max(...valid);
+        const exp = Math.floor(Math.log10(maxV)) + 1;
+        return Math.pow(10, Math.min(9, exp));
+      }
+
+      function setTopology(topo) {
+        if (topo === 'bode' && state.topology !== 'bode') {
+          stopAnimation();
+          renderBodeLists();
+        }
+        state.topology = topo;
+        state.omegaRange3dLog = null;
+        state.omegaSpan3dLinearCustom = null;
+        state.freqZoom = null;
+        state.freqViewRevision += 1;
+
+        document.querySelectorAll('#topologyGroup .seg-btn').forEach((b) => {
+          const on = b.dataset.topology === topo;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        el.stdParamsBlock.classList.toggle('hidden', topo === 'bode');
+        el.bodeParamsBlock.classList.toggle('hidden', topo !== 'bode');
+        syncBodeErrorState();
+        scheduleRender();
+      }
+
+      function sync3dControlsUI() {
+        document.querySelectorAll('#xScale3dToggle button').forEach((b) => {
+          const on = b.dataset.x3d === state.xScale3d;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        document.querySelectorAll('#yScale3dToggle button').forEach((b) => {
+          const on = b.dataset.y3d === state.yScale3d;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        document.querySelectorAll('#zScale3dToggle button').forEach((b) => {
+          const on = b.dataset.z3d === state.scale;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        document.querySelectorAll('#scaleGroup .seg-btn').forEach((b) => {
+          const on = b.dataset.scale === state.scale;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        document.querySelectorAll('#yMode3dToggle button').forEach((b) => {
+          const on = b.dataset.y3dmode === state.yMode3d;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        el.yMode3dGroup.classList.toggle('hidden', state.yScale3d === 'log');
+        const is3dBode = state.yScale3d === 'log' && state.scale === 'db';
+        el.btn3dBode.classList.toggle('active', is3dBode);
+        el.btn3dBode.setAttribute('aria-pressed', String(is3dBode));
+        el.btnSync2d.classList.toggle('active', state.sync2d);
+        el.btnSync2d.setAttribute('aria-pressed', String(state.sync2d));
+      }
+
+      function apply3dScaleChange({ xScale, yScale, zScale, yMode, resetRange } = {}) {
+        if (xScale !== undefined) {
+          state.xScale3d = xScale;
+        }
+        if (yScale !== undefined) {
+          state.yScale3d = yScale;
+          if (resetRange) {
+            state.omegaRange3dLog = null;
+            state.omegaSpan3dLinear = 7.0;
+            state.omegaSpan3dLinearCustom = null;
+          }
+        }
+        if (zScale !== undefined) {
+          state.scale = zScale;
+          // Ensure zMax headroom fits current |K| in the new Z scale
+          const absK = Math.abs(state.gainK);
+          if (absK > 1e-6) {
+            if (zScale === 'db') {
+              const kDb = 20 * Math.log10(absK);
+              if (kDb >= state.zMaxDb - 6) state.zMaxDb = Math.max(24, Math.min(160, Math.ceil((kDb + 20) / 5) * 5));
+            } else if (zScale === 'log') {
+              const kLog = Math.log10(absK);
+              if (kLog >= state.zMaxLog - 0.25) state.zMaxLog = Math.max(1.0, Math.min(8.0, Math.ceil((kLog + 0.75) * 4) / 4));
+            } else if (zScale === 'linear') {
+              if (absK >= state.zMaxLinear * 0.85) state.zMaxLinear = Math.ceil(absK * 2.5);
+            }
+          }
+          syncZMaxControl();
+        }
+        if (yMode !== undefined) {
+          state.yMode3d = yMode;
+        }
+        if (state.sync2d) {
+          if (yScale !== undefined) state.freqXScale = yScale;
+          if (zScale !== undefined) state.freqYScale = zScale;
+          if (yMode !== undefined) state.freqMode = yMode;
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          syncFreqControlsUI();
+        }
+        sync3dControlsUI();
+        scheduleRender();
+      }
+
+      function zoom3dByFactor(factor) {
+        const model = getActiveModel();
+        const res = computeMetrics(model);
+        if (state.yScale3d === 'log') {
+          const cur = get3dOmegaRange(res, model);
+          const center = (cur.yPlotMin + cur.yPlotMax) / 2;
+          const half = ((cur.yPlotMax - cur.yPlotMin) / 2) * factor;
+          const nMin = Math.max(-5.5, center - half);
+          const nMax = Math.min(11.5, center + half);
+          if (nMax - nMin < 0.35) return;
+          state.omegaRange3dLog = [nMin, nMax];
+          if (state.sync2d) {
+            const defaults = getDefaultFreqRanges(model, res);
+            const curY = state.freqZoom && state.freqZoom.y ? state.freqZoom.y : defaults.yRange;
+            state.freqZoom = { x: [nMin, nMax], y: curY };
+            state.freqViewRevision += 1;
+          }
+        } else {
+          const cur = get3dOmegaRange(res, model);
+          const curSpan = cur.wPhysMax;
+          const maxSpanLim = Math.max(50, curSpan * 20);
+          const nextSpan = Math.max(0.5, Math.min(maxSpanLim, curSpan * factor));
+          state.omegaSpan3dLinearCustom = Number(nextSpan.toPrecision(4));
+          if (state.sync2d) {
+            const defaults = getDefaultFreqRanges(model, res);
+            const curY = state.freqZoom && state.freqZoom.y ? state.freqZoom.y : defaults.yRange;
+            const x0 = state.yMode3d === 'pos' ? 0 : -state.omegaSpan3dLinearCustom;
+            state.freqZoom = { x: [x0, state.omegaSpan3dLinearCustom], y: curY };
+            state.freqViewRevision += 1;
+          }
+        }
+        scheduleRender();
+      }
+
+      function syncZMaxControl() {
+        const absK = Math.abs(state.gainK);
+        if (state.scale === 'db') {
+          const minDb = 10;
+          const maxDb = Math.max(60, Math.ceil((20 * Math.log10(Math.max(absK, 1)) + 40) / 10) * 10);
+          el.zmaxSlider.min = String(minDb);
+          el.zmaxSlider.max = String(Math.min(160, maxDb));
+          el.zmaxSlider.step = '1';
+          el.zmaxSlider.value = String(state.zMaxDb);
+          el.zmaxValue.textContent = `+${state.zMaxDb.toFixed(0)} dB`;
+        } else if (state.scale === 'log') {
+          const maxLog = Math.max(2.5, Math.ceil(Math.log10(Math.max(absK, 1)) + 2));
+          el.zmaxSlider.min = '-0.5';
+          el.zmaxSlider.max = String(Math.min(8.0, maxLog));
+          el.zmaxSlider.step = '0.25';
+          el.zmaxSlider.value = String(state.zMaxLog);
+          el.zmaxValue.textContent = formatLogLabel(Math.pow(10, state.zMaxLog));
+        } else {
+          const dynMax = Math.max(30, Math.ceil(absK * 6), Math.ceil(state.zMaxLinear * 1.2));
+          const dynMin = absK > 10 ? Math.max(2, Math.floor(absK * 0.5)) : 2;
+          const dynStep = dynMax >= 1000 ? 50 : dynMax >= 200 ? 10 : dynMax >= 60 ? 2 : 0.5;
+          el.zmaxSlider.min = String(dynMin);
+          el.zmaxSlider.max = String(dynMax);
+          el.zmaxSlider.step = String(dynStep);
+          el.zmaxSlider.value = String(state.zMaxLinear);
+          el.zmaxValue.textContent = state.zMaxLinear >= 100 ? String(Math.round(state.zMaxLinear)) : state.zMaxLinear.toFixed(1);
+        }
+        syncSliderTrack(el.zmaxSlider);
+      }
+
+      function stopAnimation() {
+        state.animating = false;
+        el.btnAnimate.classList.remove('active');
+        el.btnAnimate.setAttribute('aria-pressed', 'false');
+        el.btnAnimate.innerHTML = `${ICON_PLAY}<span>Quét ζ</span>`;
+      }
+
+      function startAnimation() {
+        if (state.topology === 'bode') {
+          setTopology('lpf');
+        }
+        state.animating = true;
+        const clampedU = Math.max(0, Math.min(1, (state.zeta - 0.08) / (1.35 - 0.08)));
+        state.animPhase = Math.acos(1 - 2 * clampedU);
+        el.btnAnimate.classList.add('active');
+        el.btnAnimate.setAttribute('aria-pressed', 'true');
+        el.btnAnimate.innerHTML = `${ICON_PAUSE}<span>Dừng</span>`;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sweepRate = reducedMotion ? 0.35 : 0.72;
+        let lastTs = performance.now();
+
+        function step(ts) {
+          if (!state.animating) return;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          state.animPhase += dt * sweepRate;
+          const u = 0.5 - 0.5 * Math.cos(state.animPhase);
+          const zVal = 0.08 + u * (1.35 - 0.08);
+          setZeta(zVal);
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function applyCamera(presetKey) {
+        state.camera = JSON.parse(JSON.stringify(CAMERA_PRESETS[presetKey]));
+        state.cameraRevision += 1;
+        scheduleRender();
+      }
+
+      // Bind UI events
+      function bindEvents() {
+        el.gainSlider.addEventListener('input', (e) => {
+          const sign = state.gainK < 0 ? -1 : 1;
+          const rawMag = Math.pow(10, Number(e.target.value));
+          let niceMag;
+          if (rawMag < 1) niceMag = Math.round(rawMag * 100) / 100;
+          else if (rawMag < 10) niceMag = Math.round(rawMag * 20) / 20;
+          else if (rawMag < 100) niceMag = Math.round(rawMag * 2) / 2;
+          else niceMag = Math.round(rawMag);
+          setGainK(sign * niceMag, true);
+        });
+        el.gainInput.addEventListener('input', (e) => {
+          const raw = e.target.value.trim();
+          if (raw === '' || raw === '-' || raw === '.' || raw === '-.' || /[eE][+-]?$/.test(raw)) return;
+          setGainK(raw, false);
+        });
+        el.gainInput.addEventListener('change', (e) => setGainK(e.target.value, true));
+
+        el.zetaSlider.addEventListener('input', (e) => {
+          stopAnimation();
+          setZeta(e.target.value);
+        });
+        el.zetaInput.addEventListener('change', (e) => {
+          stopAnimation();
+          setZeta(e.target.value);
+        });
+
+        el.wnSlider.addEventListener('input', (e) => setWn(e.target.value));
+        el.wnInput.addEventListener('change', (e) => setWn(e.target.value));
+
+        // Bode pole/zero dynamic Add buttons
+        el.btnAddPole.addEventListener('click', () => {
+          const nextW = suggestNextFreq(state.bode.poles, 1000);
+          state.bode.poles.push(nextW);
+          state.omegaRange3dLog = null;
+          state.omegaSpan3dLinearCustom = null;
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          renderBodeLists({ kind: 'pole', index: state.bode.poles.length - 1 });
+          scheduleRender();
+        });
+
+        el.btnAddZero.addEventListener('click', () => {
+          const baseArr = state.bode.zeros.length ? state.bode.zeros : state.bode.poles;
+          const nextW = suggestNextFreq(baseArr, 1e5);
+          state.bode.zeros.push(nextW);
+          state.omegaRange3dLog = null;
+          state.omegaSpan3dLinearCustom = null;
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          renderBodeLists({ kind: 'zero', index: state.bode.zeros.length - 1 });
+          scheduleRender();
+        });
+
+        el.zmaxSlider.addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          if (state.scale === 'db') {
+            state.zMaxDb = v;
+            el.zmaxValue.textContent = `+${v.toFixed(0)} dB`;
+          } else if (state.scale === 'log') {
+            state.zMaxLog = v;
+            el.zmaxValue.textContent = formatLogLabel(Math.pow(10, v));
+          } else {
+            state.zMaxLinear = v;
+            el.zmaxValue.textContent = v >= 100 ? String(Math.round(v)) : v.toFixed(1);
+          }
+          syncSliderTrack(el.zmaxSlider);
+          scheduleRender();
+        });
+
+        el.chkRedPlane.addEventListener('change', (e) => {
+          state.showRedPlane = e.target.checked;
+          scheduleRender();
+        });
+
+        el.chkPoles.addEventListener('change', (e) => {
+          state.showPoles = e.target.checked;
+          scheduleRender();
+        });
+
+        el.chkContours.addEventListener('change', (e) => {
+          state.showContours = e.target.checked;
+          scheduleRender();
+        });
+
+        // Segmented button groups
+        document.querySelectorAll('#topologyGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setTopology(btn.dataset.topology));
+        });
+
+        document.querySelectorAll('#sliceModeGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#sliceModeGroup .seg-btn').forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('active', on);
+              b.setAttribute('aria-pressed', String(on));
+            });
+            state.sliceMode = btn.dataset.mode;
+            scheduleRender();
+          });
+        });
+
+        document.querySelectorAll('#scaleGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            apply3dScaleChange({ zScale: btn.dataset.scale });
+          });
+        });
+
+        // 3D Card Unit/Scale & Zoom Controls
+        document.querySelectorAll('#xScale3dToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.xScale3d === btn.dataset.x3d) return;
+            state.xScale3d = btn.dataset.x3d;
+            sync3dControlsUI();
+            scheduleRender();
+          });
+        });
+
+        document.querySelectorAll('#yScale3dToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.yScale3d === btn.dataset.y3d) return;
+            apply3dScaleChange({ yScale: btn.dataset.y3d, resetRange: true });
+          });
+        });
+
+        document.querySelectorAll('#zScale3dToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.scale === btn.dataset.z3d) return;
+            apply3dScaleChange({ zScale: btn.dataset.z3d });
+          });
+        });
+
+        document.querySelectorAll('#yMode3dToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.yMode3d === btn.dataset.y3dmode) return;
+            apply3dScaleChange({ yMode: btn.dataset.y3dmode });
+          });
+        });
+
+        el.btn3dBode.addEventListener('click', () => {
+          const isAlreadyBode = state.yScale3d === 'log' && state.scale === 'db';
+          if (isAlreadyBode) {
+            apply3dScaleChange({ yScale: 'linear', zScale: 'linear', resetRange: true });
+          } else {
+            apply3dScaleChange({ yScale: 'log', zScale: 'db', resetRange: true });
+          }
+        });
+
+        el.btnSync2d.addEventListener('click', () => {
+          state.sync2d = !state.sync2d;
+          if (state.sync2d) {
+            state.freqXScale = state.yScale3d;
+            state.freqYScale = state.scale;
+            state.freqMode = state.yMode3d;
+            state.freqZoom = null;
+            state.freqViewRevision += 1;
+            syncFreqControlsUI();
+            renderFreqOnly();
+          }
+          sync3dControlsUI();
+        });
+
+        el.btn3dZoomIn.addEventListener('click', () => zoom3dByFactor(0.5));
+        el.btn3dZoomOut.addEventListener('click', () => zoom3dByFactor(2.0));
+        el.btn3dZoomReset.addEventListener('click', () => {
+          state.omegaRange3dLog = null;
+          state.omegaSpan3dLinear = 7.0;
+          state.omegaSpan3dLinearCustom = null;
+          if (state.sync2d) {
+            state.freqZoom = null;
+            state.freqViewRevision += 1;
+          }
+          scheduleRender();
+        });
+
+        document.querySelectorAll('#freqXScaleToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.freqXScale === btn.dataset.xscale) return;
+            state.freqXScale = btn.dataset.xscale;
+            state.freqZoom = null;
+            state.freqViewRevision += 1;
+            syncFreqControlsUI();
+            renderFreqOnly();
+          });
+        });
+
+        document.querySelectorAll('#freqYScaleToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.freqYScale === btn.dataset.yscale) return;
+            state.freqYScale = btn.dataset.yscale;
+            state.freqZoom = null;
+            state.freqViewRevision += 1;
+            syncFreqControlsUI();
+            renderFreqOnly();
+          });
+        });
+
+        document.querySelectorAll('#freqAxisToggle button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.freqMode = btn.dataset.freqmode;
+            state.freqZoom = null;
+            state.freqViewRevision += 1;
+            syncFreqControlsUI();
+            renderFreqOnly();
+          });
+        });
+
+        el.btnFreqBode.addEventListener('click', () => {
+          const isAlreadyBode = state.freqXScale === 'log' && state.freqYScale === 'db';
+          if (isAlreadyBode) {
+            state.freqXScale = 'linear';
+            state.freqYScale = 'linear';
+          } else {
+            state.freqXScale = 'log';
+            state.freqYScale = 'db';
+          }
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          syncFreqControlsUI();
+          renderFreqOnly();
+        });
+
+        el.btnFreqZoomIn.addEventListener('click', () => zoomFreqByFactor(0.5));
+        el.btnFreqZoomOut.addEventListener('click', () => zoomFreqByFactor(2.0));
+        el.btnFreqZoomReset.addEventListener('click', () => {
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          renderFreqOnly();
+        });
+
+        if (el.btnExportCsv) {
+          el.btnExportCsv.addEventListener('click', exportFreqCsv);
+        }
+
+        // Standard 2nd-order Presets
+        document.querySelectorAll('.preset-chip:not(.bode-preset)').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            stopAnimation();
+            setZeta(chip.dataset.zeta);
+            setWn(chip.dataset.wn);
+          });
+        });
+
+        // Bode Factored Presets
+        document.querySelectorAll('.preset-chip.bode-preset').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const k = parseSciNumber(chip.dataset.k);
+            const polesArr = chip.dataset.poles
+              ? chip.dataset.poles.split(',').map(parseSciNumber).filter(Number.isFinite)
+              : [];
+            const zerosArr = chip.dataset.zeros
+              ? chip.dataset.zeros.split(',').map(parseSciNumber).filter(Number.isFinite)
+              : [];
+            state.bode.poles = polesArr;
+            state.bode.zeros = zerosArr;
+            state.omegaRange3dLog = null;
+            state.omegaSpan3dLinearCustom = null;
+            state.freqZoom = null;
+            state.freqViewRevision += 1;
+            renderBodeLists();
+            setGainK(k, true);
+            if (chip.dataset.bodeview === '1') {
+              apply3dScaleChange({ xScale: 'symlog', yScale: 'log', zScale: 'db', resetRange: true });
+            }
+          });
+        });
+
+        // Camera & topbar buttons
+        el.camIso.addEventListener('click', () => applyCamera('iso'));
+        el.camSlice.addEventListener('click', () => applyCamera('slice'));
+        el.camTop.addEventListener('click', () => applyCamera('top'));
+
+        el.btnAnimate.addEventListener('click', () => {
+          if (state.animating) stopAnimation();
+          else startAnimation();
+        });
+
+        el.btnReset.addEventListener('click', () => {
+          stopAnimation();
+          state.sliceMode = 'translucent';
+          state.scale = 'linear';
+          state.xScale3d = 'linear';
+          state.yScale3d = 'linear';
+          state.yMode3d = 'both';
+          state.omegaSpan3dLinear = 7.0;
+          state.omegaSpan3dLinearCustom = null;
+          state.omegaRange3dLog = null;
+          state.zMaxLinear = 5.0;
+          state.zMaxLog = 1.0;
+          state.zMaxDb = 24.0;
+          state.sync2d = true;
+          state.showRedPlane = true;
+          state.showPoles = true;
+          state.showContours = true;
+          state.freqMode = 'both';
+          state.freqXScale = 'linear';
+          state.freqYScale = 'linear';
+          state.freqZoom = null;
+          state.freqViewRevision += 1;
+          state.bode = { poles: [1000], zeros: [] };
+
+          document.querySelectorAll('#sliceModeGroup .seg-btn').forEach((b) => {
+            const on = b.dataset.mode === 'translucent';
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          el.chkRedPlane.checked = true;
+          el.chkPoles.checked = true;
+          el.chkContours.checked = true;
+          sync3dControlsUI();
+          syncFreqControlsUI();
+          renderBodeLists();
+          syncZMaxControl();
+          setTopology('lpf');
+          setGainK(1.0, true);
+          setZeta(0.25);
+          setWn(2.5);
+          applyCamera('iso');
+        });
+
+        el.btnTheme.addEventListener('click', () => {
+          state.dark = !state.dark;
+          document.documentElement.classList.toggle('dark', state.dark);
+          el.btnTheme.setAttribute('aria-pressed', String(state.dark));
+          el.btnTheme.innerHTML = state.dark ? `${ICON_SUN}<span>Sáng</span>` : `${ICON_MOON}<span>Tối</span>`;
+          scheduleRender();
+        });
+
+        window.addEventListener('resize', () => {
+          if (typeof Plotly === 'undefined') return;
+          Plotly.Plots.resize(el.plot3d);
+          Plotly.Plots.resize(el.plotFreq);
+          Plotly.Plots.resize(el.plotPZ);
+        });
+      }
+
+      // Bootstrap with CDN fallback safety
+      function init() {
+        bindEvents();
+        sync3dControlsUI();
+        syncFreqControlsUI();
+        syncZMaxControl();
+        syncSliderTrack(el.gainSlider);
+        syncSliderTrack(el.zetaSlider);
+        syncSliderTrack(el.wnSlider);
+        syncSliderTrack(el.zmaxSlider);
+        renderBodeLists();
+        if (typeof Plotly !== 'undefined') {
+          renderAll();
+        } else {
+          const fallback = document.createElement('script');
+          fallback.src = 'https://cdn.jsdelivr.net/npm/plotly.js-dist@2.35.2/plotly.min.js';
+          fallback.onload = () => renderAll();
+          fallback.onerror = () => {
+            el.offlineBanner.style.display = 'block';
+          };
+          document.head.appendChild(fallback);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
